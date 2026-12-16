@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use this book or its code, please cite the book."
+title: "Evaluation, Deployment and Monitoring of Models"
+repository-code: "https://github.com/ceferra/edm-book"
+url: "https://ceferra.github.io/edm-book/"
+authors:
+  - given-names: Cèsar
+    family-names: Ferri
+  - given-names: Carlos
+    family-names: Monserrat
+  - given-names: Yael
+    family-names: Moros
+  - given-names: Félix
+    family-names: Martí
+  - given-names: Daniel
+    family-names: Romero-Alvarado
+  - given-names: Fernando
+    family-names: Martínez-Plumed
+preferred-citation:
+  type: book
+  title: "Evaluation, Deployment and Monitoring of Models"
+  year: 2026
+  url: "https://ceferra.github.io/edm-book/"
+  authors:
+    - given-names: Cèsar
+      family-names: Ferri
+    - given-names: Carlos
+      family-names: Monserrat
+    - given-names: Yael
+      family-names: Moros
+    - given-names: Félix
+      family-names: Martí
+    - given-names: Daniel
+      family-names: Romero-Alvarado
+    - given-names: Fernando
+      family-names: Martínez-Plumed

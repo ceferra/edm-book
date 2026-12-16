@@ -14,7 +14,7 @@ prepared (October 2026), so that the next edition, or a reader, can check it in 
 
 \begin{sloppypar}
 Every listing was run with Python 3.12 and the packages of \cref{tab:versions}, and the outputs printed in the book are those of that run. The versions are pinned in the file
-\code{code/requirements.txt}. To
+\code{code/requirements.txt} of the companion release\edmcompanionref{}. To
 reproduce the outputs, create a virtual environment with Python 3.12 and install the packages with
 \begin{center}\code{pip install -r code/requirements.txt}\end{center} Other versions usually work, but numbers can change in
 the last digits and some default parameters may differ.
@@ -30,10 +30,11 @@ Package & Version & Used in\\
 numpy, scipy, pandas & 2.4.4, 1.17.1, 3.0.2 & all units\\
 scikit-learn & 1.8.0 & all units\\
 imbalanced-learn, matplotlib, joblib & 0.14.2, 3.10.8, 1.5.3 & all units\\
+sympy & 1.14.0 & Unit~4\\
 Flask, PyYAML & 3.1.3, 6.0.3 & Unit~5\\
 pytest, hypothesis & 9.1.1, 6.169.0 & Unit~5\\
 onnx, onnxruntime, skl2onnx & 1.23.2, 1.24.4, 1.20.0 & Unit~5\\
-sklearn2pmml & 0.133.1 & Unit~5 (needs Java 17 or later)\\
+sklearn2pmml, jpmml\_evaluator & 0.133.1, 0.17.0 & Unit~5 (needs Java 17 or later)\\
 shiny, starlette, uvicorn & 1.8.0, 1.7.0, 0.54.0 & Units~5 and~7\\
 \bottomrule
 \end{tabular}

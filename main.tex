@@ -114,7 +114,19 @@
 \let\edmoldsubsection\subsection
 \renewcommand{\subsection}{\needspace{3\baselineskip}\edmoldsubsection}
 \input{figures/cover/coverlines}
-\newcommand{\edmcompanionref}{}   % e.g. \renewcommand{\edmcompanionref}{ (\url{https://...}, release v1.0)}
+\usepackage{qrcode}
+% Address of the public repository with the code of the book. While it is empty, the book prints no address.
+% Set it here once, e.g. \def\edmcompanionurl{https://github.com/ORGANISATION/REPOSITORY} (without % or #):
+% it then appears in the preface (with a QR code, except in the web edition), the introduction, the copyright
+% page and the status chapter.
+\def\edmcompanionurl{https://github.com/ceferra/edm-book}
+\newcommand{\edmcompanionlink}{\expandafter\url\expandafter{\edmcompanionurl}}
+\newcommand{\edmcompanionref}{\ifx\edmcompanionurl\empty\else\ (\edmcompanionlink)\fi}
+\newcommand{\edmcompanionqr}[1][2cm]{\ifx\edmcompanionurl\empty\else
+  \edef\edmqrtmp{\noexpand\qrcode[height=#1,nolink]{\edmcompanionurl}}\edmqrtmp\fi}  % black, not a link
+% the QR code under the description of the code in the preface; the web edition (TeX4ht) shows the link only
+\newcommand{\edmcompanionqrblock}{\ifx\edmcompanionurl\empty\else\ifdefined\HCode\else
+  \begin{center}\edmcompanionqr[2cm]\par\smallskip{\small Code and data of the book}\end{center}\fi\fi}
 \def\edmisbn{}                    % e.g. \def\edmisbn{978-...}
 \titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{edmnavy}}{}{0pt}{}[.]
 \setcounter{secnumdepth}{2}
@@ -225,6 +237,7 @@ Copyright \textcopyright\ 2026 by the authors. All rights reserved. No part of t
 form without the written permission of the authors, except for brief quotations with attribution.\par\medskip
 First edition, 2026.\par
 \ifx\edmisbn\empty\else ISBN \edmisbn\par\fi
+\ifx\edmcompanionurl\empty\else Code and data of the book: \edmcompanionlink\par\fi
 \medskip
 Written for the course \emph{Evaluation, Deployment and Monitoring of Models} of the Degree in Data Science,
 Universitat Polit\`ecnica de Val\`encia.\par\medskip

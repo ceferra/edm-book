@@ -1,0 +1,20 @@
+stages:
+  prepare:
+    cmd: python src/prepare.py data/raw.csv data/clean.parquet
+    deps:
+      - src/prepare.py
+      - data/raw.csv
+    outs:
+      - data/clean.parquet
+  train:
+    cmd: python src/train.py data/clean.parquet models/model.pkl
+    deps:
+      - src/train.py
+      - data/clean.parquet
+    params:
+      - train.n_estimators          # read from params.yaml, tracked as well
+    outs:
+      - models/model.pkl
+    metrics:
+      - reports/metrics.json:
+          cache: false

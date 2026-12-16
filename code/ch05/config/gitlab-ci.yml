@@ -1,0 +1,29 @@
+stages: [check, test, train, package, deploy]
+
+lint:
+  stage: check
+  script: [pre-commit run --all-files]
+
+unit-tests:
+  stage: test
+  script: [pytest tests/]
+
+train-model:
+  stage: train
+  script:
+    - dvc pull              # data and cached results of earlier runs
+    - dvc repro             # rerun only the stages whose inputs changed
+    - python scripts/quality_gate.py reports/metrics.json
+  artifacts:
+    paths: [models/, reports/]
+
+build-image:
+  stage: package
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA .
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+
+deploy-production:
+  stage: deploy
+  when: manual              # a person approves the release
+  script: [./deploy.sh $CI_COMMIT_SHORT_SHA]

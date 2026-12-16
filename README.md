@@ -45,7 +45,8 @@ docker run --rm -v "$PWD":/w -w /w texlive/texlive:latest sh -c \
 - `frontmatter/`: preface. `references.bib`: bibliography.
 - `code/chNN/listings/`: every listing as a Python file, with its output (`.out`); the
   versions used are pinned in `code/requirements.txt`. Each output printed in the book is the
-  real output of its listing.
+  real output of its listing. `code/README.md` explains how to run them, and each unit has its
+  execution guide in `code/chNN/README.md` (written by `make_code_guides.py` after compiling the book).
 - `figures/`: figures of the book; `figures/cover/`: generative cover (`generar.py`,
   `make_cover.py`) and the full-wrap KDP cover (`make_kdp_cover.py`, which reads the page
   count of `kdp.pdf` and computes the spine).
@@ -56,5 +57,6 @@ docker run --rm -v "$PWD":/w -w /w texlive/texlive:latest sh -c \
 
 ## Rights
 
-Copyright © 2026 the authors. All rights reserved (see the copyright page of the book).
+Copyright © 2026 the authors. The text and the figures: all rights reserved (see the copyright
+page of the book). The code in `code/` is released under the MIT licence (`code/LICENSE`).
 The Libertinus fonts are distributed under the SIL Open Font License.
