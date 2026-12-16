@@ -50,6 +50,15 @@ def member_proba(ens, X):
 
 
 # --------------------------------------------------------------------------
+def framed_legend(ax, **kw):
+    """Rounded, semi-transparent legend drawn above the data."""
+    leg = ax.legend(fontsize=6.3, frameon=True, fancybox=True, framealpha=0.8,
+                    edgecolor=LIGHT, borderpad=0.4, **kw)
+    leg.get_frame().set_linewidth(0.6)
+    leg.set_zorder(5)
+    return leg
+
+
 def fig_condorcet():
     T = np.arange(1, 102, 2)
     fig, ax = plt.subplots(figsize=(HALF + 1.0, 2.5))
@@ -62,10 +71,7 @@ def fig_condorcet():
     ax.set_xlabel("number of voters $T$")
     ax.set_ylabel("P(majority is correct)")
     ax.set_ylim(0.1, 1.01)
-    ax.legend(loc="lower right", fontsize=6.3)
-    for T0 in (1, 11, 51, 101):
-        print(f"  T={T0}: p=0.6 -> {binom.sf(T0 // 2, T0, 0.6):.3f}; correlated -> "
-              f"{rho * p + (1 - rho) * binom.sf(T0 // 2, T0, p):.3f}")
+    framed_legend(ax, loc="center right")
     save(fig, "condorcet")
 
 
@@ -157,12 +163,14 @@ def fig_kappa_error():
                 pe = pi * pj + (1 - pi) * (1 - pj)
                 ks.append((po - pe) / (1 - pe))
                 es.append((err[i] + err[j]) / 2)
-        ax.scatter(ks, es, s=4, color=c, alpha=0.45, label=f"{name} (ensemble error {1 - m.score(X_te, y_te):.3f})")
+        ax.scatter(ks, es, s=4, color=c, alpha=0.45,
+                   label=f"{name} (ensemble error = {1 - m.score(X_te, y_te):.3f})")
         print(f"  {name}: mean kappa {np.mean(ks):.3f}, mean member error {err.mean():.3f}, "
               f"ensemble error {1 - m.score(X_te, y_te):.3f}")
     ax.set_xlabel(r"pairwise agreement $\kappa$ (lower = more diverse)")
     ax.set_ylabel("mean error of the pair")
-    leg = ax.legend(loc="upper left", fontsize=6.3, markerscale=2.5)
+    ax.set_ylim(0.14, 0.50)     # room below the points for the legend
+    leg = framed_legend(ax, loc="lower left", markerscale=2.5)
     for lh in leg.legend_handles:
         lh.set_alpha(1)
     save(fig, "kappa_error")
@@ -224,14 +232,14 @@ def fig_cautious():
         cs = correct[np.argsort(-conf, kind="stable")]
         risk = 1 - np.cumsum(cs) / np.arange(1, len(cs) + 1)
         accs = [cs[: max(1, int(round((1 - a) * len(cs))))].mean() for a in grid]
-        axes[0].plot(grid * 100, accs, color=c, label=f"{name} (AURC {risk.mean():.3f})")
+        axes[0].plot(grid * 100, accs, color=c, label=f"{name} (AURC = {risk.mean():.3f})")
         print(f"  {name}: acc 0% {accs[0]:.3f}, 20% {accs[10]:.3f}, 50% {accs[25]:.3f}, AURC {risk.mean():.3f}")
     axes[0].set_xlabel("abstention (%)")
     axes[0].set_ylabel("accuracy on the covered examples")
     axes[0].set_title("(a) Accuracy response of three classifiers", fontsize=8)
     axes[0].set_xlim(0, 90)
     axes[0].set_ylim(0.7, 1.005)
-    axes[0].legend(loc="lower right", fontsize=6.2)
+    axes[0].legend(loc="lower right", bbox_to_anchor=(1.03, 0), fontsize=6.2)   # keeps the handles off the y axis
     # (b) unequal costs: uniform versus cost-matched class bias
     X, y = make_classification(n_samples=6000, n_features=20, n_informative=6, n_redundant=4,
                                weights=[0.8], flip_y=0.03, class_sep=0.8, random_state=6)
@@ -259,7 +267,7 @@ def fig_cautious():
           f"same decisions as Bayes rule: {np.mean(pr == bayes):.4f}")
     axes[1].set_xlabel("abstention (%)")
     axes[1].set_ylabel("average cost per example")
-    axes[1].set_title("(b) Costs $c_{FP}=1$, $c_{FN}=4$, abstention $0.5$", fontsize=8)
+    axes[1].set_title("(b) Costs $c_{FP}=1$, $c_{FN}=4$, abstention = $0.5$", fontsize=8)
     axes[1].set_xlim(0, 90)
     axes[1].legend(loc="upper right", fontsize=6.2)
     save(fig, "cautious")

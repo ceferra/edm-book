@@ -64,15 +64,24 @@ def fig_on_device():
     import l03_on_device as m
     colours = {"random forest": CORAL, "decision tree": GOLD, "neural network": TEAL,
                "logistic": NAVY}
-    offsets = {"random forest, 300 trees": (-60, 6), "random forest, 30 trees": (-48, -12),
-               "decision tree, depth 10": (6, -3), "neural network, float32": (6, -11),
-               "neural network, float16": (-14, 8), "neural network, int8": (-58, -12),
-               "logistic, 16 pixels, float16": (6, -3)}
+    # name: (dx, dy, horizontal alignment, leader line), offsets in points from the marker
+    offsets = {"random forest, 300 trees": (0, 9, "center", False),
+               "random forest, 30 trees": (0, 12, "center", False),
+               "decision tree, depth 10": (6, -3, "left", False),
+               "neural network, float32": (4, -18, "left", True),
+               "neural network, float16": (18, -29, "left", True),
+               "neural network, int8": (32, -40, "left", True),
+               "logistic, 16 pixels, float16": (-4, -13, "left", False)}
+    leader = dict(arrowstyle="-", lw=0.6, color=GRAY, shrinkA=1, shrinkB=3,
+                  relpos=(0, 0.5))           # leader starts at the left end of the label
     fig, ax = plt.subplots(figsize=(HALF + 1.3, 2.7))
     for name, kb, acc in m.results:
         c = next(v for k, v in colours.items() if name.startswith(k))
         ax.scatter(kb, acc, s=28, color=c, edgecolor="black", lw=0.4, zorder=3)
-        ax.annotate(name, (kb, acc), textcoords="offset points", xytext=offsets[name], fontsize=6.2)
+        dx, dy, ha, line = offsets[name]
+        text = name.replace("forest, ", "forest\n")   # each forest label sits over its own point
+        ax.annotate(text, (kb, acc), textcoords="offset points", xytext=(dx, dy), ha=ha,
+                    fontsize=6.2, arrowprops=leader if line else None)
     pts = sorted((kb, acc) for _, kb, acc in m.results)
     front, best = [], -1
     for kb, acc in pts:
@@ -84,7 +93,8 @@ def fig_on_device():
     ax.step(fx, fy, where="post", color=GRAY, ls=":", lw=1, label="Pareto front")
     ax.set_xscale("log")
     ax.set_xlim(0.35, 4e4)
-    ax.set_ylim(0.82, 0.99)
+    ax.set_ylim(0.82, 1.0)
+    ax.set_yticks(np.arange(0.82, 0.99, 0.02))        # keep the original ticks
     ax.set_xlabel("size of the model shipped to the device (KiB, log scale)")
     ax.set_ylabel("test accuracy")
     ax.legend(loc="lower right", fontsize=6.5)

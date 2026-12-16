@@ -55,6 +55,32 @@ def true_f(x):
 # --------------------------------------------------------------------------
 # 1.2 Bias and variance
 # --------------------------------------------------------------------------
+def _fmt_mse(v):
+    """Plain decimal notation: 3 decimals for small errors, whole number (no separator) for large ones."""
+    return f"{v:.0f}" if v >= 100 else f"{v:.3f}"
+
+
+def _mse_box(ax, tr, te, bold_tr, bold_te):
+    """Rounded, semi-transparent box with the train/test MSE; drawn above the curves."""
+    from matplotlib.offsetbox import AnchoredOffsetbox, VPacker, TextArea
+    fs = 6.8
+
+    def cell(s, bold):
+        return TextArea(s, textprops=dict(fontsize=fs, fontweight="bold" if bold else "normal"))
+
+    rows = VPacker(children=[cell(f"train MSE = {_fmt_mse(tr)}", bold_tr),
+                             cell(f"test MSE  = {_fmt_mse(te)}", bold_te)],
+                   align="left", pad=0, sep=1.5)
+    box = AnchoredOffsetbox(loc="lower left", child=rows, pad=0.3, borderpad=0.4, frameon=True)
+    box.patch.set_boxstyle("round,pad=0.2,rounding_size=0.25")
+    box.patch.set_facecolor("white")
+    box.patch.set_alpha(0.8)
+    box.patch.set_edgecolor(LIGHT)
+    box.patch.set_linewidth(0.6)
+    box.set_zorder(5)
+    ax.add_artist(box)
+
+
 def fig_polyfits():
     rng = np.random.default_rng(1)
     x = np.sort(rng.uniform(0, 1, 20))
@@ -62,21 +88,29 @@ def fig_polyfits():
     xt = rng.uniform(x.min(), x.max(), 5000)      # test points inside the training range
     yt = true_f(xt) + rng.normal(0, 0.25, 5000)
     xx = np.linspace(0, 1, 400)
-    fig, axes = plt.subplots(1, 3, figsize=(FULL, 2.05), sharey=True)
-    for ax, d, lab in zip(axes, [1, 4, 15], ["underfitting", "good fit", "overfitting"]):
-        p = np.polynomial.Polynomial.fit(x, y, d)
-        tr, te = np.mean((p(x) - y) ** 2), np.mean((p(xt) - yt) ** 2)
+    degrees = [1, 4, 15]
+    fits = [np.polynomial.Polynomial.fit(x, y, d) for d in degrees]
+    tr = [np.mean((p(x) - y) ** 2) for p in fits]
+    te = [np.mean((p(xt) - yt) ** 2) for p in fits]
+    best_tr, best_te = int(np.argmin(tr)), int(np.argmin(te))
+
+    fig, axes = plt.subplots(1, 3, figsize=(FULL, 2.35), sharey=True)
+    for i, (ax, d, p, lab) in enumerate(zip(axes, degrees, fits,
+                                            ["underfitting", "good fit", "overfitting"])):
         ax.plot(xx, true_f(xx), "--", color=GRAY, lw=1.1, label="true $f(x)$")
         ax.plot(xx, p(xx), color=NAVY, label="fitted model")
         ax.scatter(x, y, s=13, color=CORAL, zorder=3, label="training data")
-        ax.set_ylim(-1.9, 1.9)
+        ax.set_ylim(-2.55, 2.75)     # head/foot room for legend and MSE boxes
         ax.set_title(f"Degree {d}: {lab}")
-        ax.text(0.03, 0.04, f"train MSE = {tr:.3f}\ntest MSE  = {te:.3g}",
-                transform=ax.transAxes, fontsize=6.8, va="bottom")
+        _mse_box(ax, tr[i], te[i], i == best_tr, i == best_te)
         ax.set_xlabel("$x$")
-        print(f"  degree {d}: train MSE {tr:.4f}  test MSE {te:.4g}")
+        print(f"  degree {d}: train MSE {tr[i]:.4f}  test MSE {te[i]:.4g}")
     axes[0].set_ylabel("$y$")
-    axes[0].legend(loc="upper right", fontsize=6.3)
+    leg = axes[0].legend(loc="upper right", fontsize=6.3, frameon=True, fancybox=True,
+                         framealpha=0.8, edgecolor=LIGHT, borderpad=0.35,
+                         handlelength=1.6, labelspacing=0.25, borderaxespad=0.4)
+    leg.get_frame().set_linewidth(0.6)
+    leg.set_zorder(5)
     save(fig, "polyfits")
 
 
@@ -107,9 +141,9 @@ def fig_bias_variance():
     ax.plot(degrees, tr_err.mean(1), "o-", ms=3, color=TEAL, label="training error")
     ax.plot(degrees, te_err.mean(1), "o-", ms=3, color=CORAL, label="test error")
     ax.axhline(sigma ** 2, ls=":", color=GRAY, lw=1)
-    ax.text(9.5, sigma ** 2 - 0.014, r"noise $\sigma^2$", fontsize=6.8, color=GRAY)
+    ax.text(-0.3, sigma ** 2 - 0.016, r"noise $\sigma^2$", fontsize=6.8, color=GRAY)
     ax.set_ylim(0, 0.25)
-    ax.text(0.4, 0.232, "degree 0: 0.59 (off scale)", fontsize=6.3, color=GRAY)
+    ax.text(1.6, 0.232, "degree 0: 0.59 (off scale)", fontsize=6.3, color=GRAY)
     ax.set_xlabel("polynomial degree")
     ax.set_ylabel("mean squared error")
     ax.set_title("(a) Training vs. test error")
@@ -123,7 +157,7 @@ def fig_bias_variance():
     ax.axvline(best, color=CORAL, ls="--", lw=0.8)
     ax.set_ylim(0, 0.25)
     ax.set_xlabel("polynomial degree")
-    ax.set_title("(b) Bias--variance decomposition")
+    ax.set_title("(b) Bias–variance decomposition")
     ax.legend(loc="upper right", fontsize=6.6)
     print(f"  best degree (min expected error) = {best}; bias2={np.round(bias2, 4)}; var={np.round(var, 4)}")
     save(fig, "bias_variance")
@@ -132,7 +166,8 @@ def fig_bias_variance():
 def fig_knn():
     X, y = make_moons(n_samples=300, noise=0.30, random_state=0)
     Xt, yt = make_moons(n_samples=4000, noise=0.30, random_state=1)
-    xx, yy = np.meshgrid(np.linspace(-1.7, 2.7, 300), np.linspace(-1.3, 1.8, 220))
+    lo, hi = X.min(axis=0) - 0.15, X.max(axis=0) + 0.15     # data range plus a margin
+    xx, yy = np.meshgrid(np.linspace(lo[0], hi[0], 300), np.linspace(lo[1], hi[1], 220))
     fig, axes = plt.subplots(1, 3, figsize=(FULL, 1.95), sharey=True)
     for ax, k in zip(axes, [1, 15, 150]):
         m = KNeighborsClassifier(n_neighbors=k).fit(X, y)
@@ -143,6 +178,8 @@ def fig_knn():
         ax.scatter(*X[y == 1].T, s=6, color=CORAL)
         tr, te = m.score(X, y), m.score(Xt, yt)
         ax.set_title(f"$k={k}$\ntrain acc. {tr:.2f}, test acc. {te:.2f}", fontsize=7.6)
+        ax.set_xlim(lo[0], hi[0])
+        ax.set_ylim(lo[1], hi[1])
         ax.grid(False)
         ax.set_xticks([])
         ax.set_yticks([])
@@ -225,8 +262,11 @@ def fig_signal_detection():
     ax.text(t + 0.08, 0.425, "threshold $t$", fontsize=7)
     ax.set_xlabel("score $s(x)$")
     ax.set_ylabel("density")
-    ax.set_ylim(0, 0.66)
-    ax.legend(loc="upper left", fontsize=6.3)
+    ax.set_ylim(0, 0.72)     # keeps the legend box clear of the threshold label
+    leg = ax.legend(loc="upper left", fontsize=6.3, frameon=True, fancybox=True,
+                    framealpha=0.8, edgecolor=LIGHT, borderpad=0.4)
+    leg.get_frame().set_linewidth(0.6)
+    leg.set_zorder(5)
     ax.set_title("(a) Two score distributions and a threshold")
     ax = axes[1]
     tt = np.linspace(-7, 10, 600)
@@ -235,7 +275,8 @@ def fig_signal_detection():
     ax.plot([0, 1], [0, 1], ":", color=GRAY, lw=1)
     ax.plot(norm.sf(t), norm.sf(t, mu), "o", color=CORAL, ms=5, mec="white")
     ax.annotate("$t=1$", (norm.sf(t), norm.sf(t, mu)), xytext=(0.32, 0.52),
-                fontsize=7, arrowprops=dict(arrowstyle="->", lw=0.7))
+                fontsize=7, arrowprops=dict(arrowstyle="->", lw=0.7),
+                bbox=dict(boxstyle="round,pad=0.3", fc="white", ec=LIGHT, lw=0.6, alpha=0.8))
     ax.set_xlabel("false positive rate")
     ax.set_ylabel("true positive rate")
     ax.set_aspect("equal")
@@ -388,7 +429,8 @@ def fig_gains_lift():
     ax.plot([0, ys.mean(), 1], [0, 1, 1], "--", color=TEAL, lw=1.1, label="perfect model")
     ax.plot(0.2, gain[i20], "o", color=CORAL, ms=4)
     ax.annotate(f"top 20% contains\n{100 * gain[i20]:.0f}% of responders", (0.2, gain[i20]),
-                xytext=(0.33, 0.35), fontsize=7, arrowprops=dict(arrowstyle="->", lw=0.7))
+                xytext=(0.33, 0.35), fontsize=7, arrowprops=dict(arrowstyle="->", lw=0.7),
+                bbox=dict(boxstyle="round,pad=0.3", fc="white", ec=LIGHT, lw=0.6, alpha=0.8))
     ax.set_xlabel("fraction contacted (ranked by score)")
     ax.set_ylabel("fraction of responders reached")
     ax.set_title("(a) Cumulative gains chart")
@@ -512,12 +554,13 @@ def fig_pr_vs_roc():
     axes[0].set_title("(a) ROC curves (almost identical)")
     axes[1].set_xlabel("recall (TPR)")
     axes[1].set_ylabel("precision (PPV)")
-    axes[1].set_title("(b) Precision--recall curves (very different)")
+    axes[1].set_title("(b) Precision\u2013recall curves (very different)")
     for ax in axes:
         ax.set_xlim(0, 1)
         ax.set_ylim(0, 1.02)
     axes[0].legend(loc="lower right", fontsize=6.6)
     axes[1].legend(loc="lower right", bbox_to_anchor=(1.0, 0.27), fontsize=6.6)
+    fig.subplots_adjust(wspace=0.32)     # keeps the y label of (b) clear of panel (a)
     save(fig, "pr_vs_roc")
 
 
@@ -639,6 +682,7 @@ def fig_regression_diagnostics():
     ax.set_ylabel(r"residual $y-\hat y$")
     ax.set_title("(b) Residuals vs. predictions")
     print(f"  diabetes GBR: R2 {r2:.3f} RMSE {rmse:.2f}")
+    fig.subplots_adjust(wspace=0.36)     # keeps the y label of (b) clear of panel (a)
     save(fig, "regression_diagnostics")
 
 
@@ -696,7 +740,11 @@ def fig_conformal():
         print(f"  {title}: coverage {cov:.3f} width {width:.2f} | "
               f"coverage x<3: {inside[xs < 3].mean():.3f}, x>7: {inside[xs > 7].mean():.3f}")
     axes[0].set_ylabel("$y$")
-    axes[0].legend(loc="lower left", fontsize=6.5)
+    axes[0].set_ylim(-17, 17)     # room below the data for the legend (y axis is shared)
+    leg = axes[0].legend(loc="lower left", fontsize=6.5, frameon=True, fancybox=True,
+                         framealpha=0.8, edgecolor=LIGHT, borderpad=0.4)
+    leg.get_frame().set_linewidth(0.6)
+    leg.set_zorder(5)
     save(fig, "conformal")
 
 
@@ -715,12 +763,14 @@ def fig_open_set():
     def dist_score(Z):
         return -np.min(np.linalg.norm(Z[:, None, :] - means[None], axis=2), axis=1)
 
+    short = {"max. softmax probability": "max. softmax\nprobability",
+             "distance to class mean": "distance to\nclass mean"}
     scores = {"max. softmax probability": (clf.predict_proba(Xk_te).max(1), clf.predict_proba(Xu).max(1), CORAL),
               "distance to class mean": (dist_score(Xk_te), dist_score(Xu), TEAL)}
     fig, axes = plt.subplots(1, 3, figsize=(FULL, 2.25))
-    fig.subplots_adjust(wspace=0.38)
+    fig.subplots_adjust(wspace=0.55)
     ax = axes[0]
-    xx, yy = np.meshgrid(np.linspace(-5, 9, 250), np.linspace(-6, 6.5, 250))
+    xx, yy = np.meshgrid(np.linspace(-5, 9, 250), np.linspace(-8, 6.5, 250))
     Z = clf.predict(np.c_[xx.ravel(), yy.ravel()]).reshape(xx.shape)
     ax.contourf(xx, yy, Z, levels=[-0.5, 0.5, 1.5, 2.5], colors=["#DCE3E7", "#F7DDD6", "#D5EAE7"])
     for c, col in zip(range(3), [NAVY, CORAL, TEAL]):
@@ -730,7 +780,9 @@ def fig_open_set():
     ax.set_yticks([])
     ax.grid(False)
     ax.set_title("(a) Data", fontsize=7.5)
-    ax.legend(loc="lower right", fontsize=6.2)
+    leg = ax.legend(loc="lower right", fontsize=6.2, frameon=True, fancybox=True, framealpha=0.8, edgecolor=LIGHT,
+                    borderpad=0.3, handletextpad=0.2, markerscale=1.6)
+    leg.get_frame().set_linewidth(0.6)
     ax = axes[1]
     sk, su, _ = scores["max. softmax probability"]
     ax.hist(sk, bins=28, range=(0.3, 1), color=NAVY, alpha=0.6, density=True, label="known")
@@ -747,14 +799,16 @@ def fig_open_set():
         ccr = np.array([np.mean(correct & (sk >= t)) for t in ths])
         fpr = np.array([np.mean(su >= t) for t in ths])
         auroc = roc_auc_score(np.r_[np.ones(len(sk)), np.zeros(len(su))], np.r_[sk, su])
-        ax.plot(fpr, ccr, color=col, lw=1.3, label=f"{name}\n(AUROC = {auroc:.3f})")
+        ax.plot(fpr, ccr, color=col, lw=1.3, label=f"{short[name]}\n(AUROC = {auroc:.3f})")
         print(f"  open set {name}: AUROC {auroc:.3f}")
-    ax.set_xlabel("FPR (unknowns accepted)")
+    ax.set_xlabel("FPR\n(unknowns accepted)")
     ax.set_ylabel("CCR")
     ax.set_title("(c) OSCR curves", fontsize=7.5)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1.02)
-    ax.legend(loc="center right", fontsize=5.8)
+    leg = ax.legend(loc="lower right", fontsize=5.8, frameon=True, fancybox=True, framealpha=0.8, edgecolor=LIGHT,
+                    borderpad=0.4, handlelength=1.4)
+    leg.get_frame().set_linewidth(0.6)
     print(f"  closed-set accuracy {correct.mean():.3f}")
     save(fig, "open_set")
 
@@ -796,7 +850,7 @@ def fig_detection_pr():
 def fig_dice_iou():
     j = np.linspace(0, 1, 200)
     fig, ax = plt.subplots(figsize=(2.6, 2.4))
-    ax.plot(j, 2 * j / (1 + j), color=NAVY, label="Dice $=2J/(1+J)$")
+    ax.plot(j, 2 * j / (1 + j), color=NAVY, label=r"Dice $=2J\;\;/\;\;(1+J)$")
     ax.plot(j, j, ":", color=GRAY, label="Dice $=J$")
     ax.plot(0.231, 0.375, "o", color=CORAL, ms=4)
     ax.annotate("boxes of the\nworked example", (0.231, 0.375), xytext=(0.42, 0.2), fontsize=6.5,
@@ -839,7 +893,9 @@ def fig_silhouette():
         axes[1, j].set_xticks([])
         axes[1, j].set_yticks([])
         axes[1, j].grid(False)
+        axes[1, j].set_xlabel("feature $x_1$")
         print(f"  k={k}: mean silhouette {avg:.3f}")
+    axes[1, 0].set_ylabel("feature $x_2$")
     save(fig, "silhouette")
 
 

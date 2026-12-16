@@ -66,12 +66,12 @@ def fig_shift_types():
         ax.scatter(*X[idx][y[idx] == 1].T, s=3, color=CORAL, alpha=0.6)
         ax.plot(xx, -(b + w[0] * xx) / w[1], color=NAVY, lw=1.3)
         acc = model.score(X, y)
-        extra = ""
         if title.startswith("(c)"):
             adjusted = np.mean(((X @ w + b + np.log(0.1 / 0.9)) > 0) == y)
-            extra = f" ({adjusted:.2f} adjusted)"
+            # inside the panel, next to the adjusted boundary (a longer title overlaps its neighbours)
+            ax.text(1.25, 3.8, f"adjusted\n{adjusted:.2f}", fontsize=6, color=BRONZE, va="top")
             print(f"  accuracy with the threshold adjusted to the new prior {adjusted:.3f}")
-        ax.set_title(f"{title}\naccuracy {acc:.2f}{extra}", fontsize=7.2)
+        ax.set_title(f"{title}\naccuracy {acc:.2f}", fontsize=7.2)
         ax.set_xlim(-4, 4)
         ax.set_ylim(-4, 4)
         ax.set_xticks([])
@@ -112,7 +112,7 @@ def fig_concept_drift():
     ax.axvline(2000, color=GRAY, ls=":", lw=1)
     ax.axvspan(4000, 5000, color=GOLD, alpha=0.12, lw=0)
     ax.text(2330, 0.70, "sudden drift", fontsize=6.5, color=GRAY)
-    ax.text(4030, 0.70, "incremental drift", fontsize=6.5, color=BRONZE)
+    ax.text(4030, 0.65, "incremental drift", fontsize=6.5, color=BRONZE)
     styles = {"static model": (GRAY, "-"), "sliding window": (TEAL, "-"),
               "DDM": (CORAL, "-"), "Page-Hinkley": (INDIGO, "--")}
     k = 200
@@ -206,7 +206,7 @@ def fig_experimentation():
     ax.plot(looks_list, rates, "o-", color=CORAL, ms=4)
     ax.axhline(0.05, color=GRAY, ls=":", lw=1)
     ax.set_ylim(0, 0.4)
-    ax.text(12, 0.036, "nominal level 5%", fontsize=6.5, color=GRAY)
+    ax.text(12, 0.027, "nominal level 5%", fontsize=6.5, color=GRAY)
     ax.set_xscale("log")
     ax.set_xticks(looks_list)
     ax.set_xticklabels([str(v) for v in looks_list])
@@ -216,6 +216,7 @@ def fig_experimentation():
     ax = axes[1]
     for (name, curve), c in zip(bandits.curves.items(), [NAVY, GOLD, TEAL, CORAL]):
         ax.plot(np.arange(1, len(curve) + 1), curve, color=c, lw=1.3, label=name)
+    ax.xaxis.set_major_formatter(lambda v, _: f"{v / 1000:.0f}K" if v else "0")
     ax.set_xlabel("users")
     ax.set_ylabel("expected clicks lost (regret)")
     ax.set_title("(b) Bandits versus an A/B test", fontsize=8)

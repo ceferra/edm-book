@@ -148,16 +148,20 @@ def fig_metalearning():
     right = t.children_right[0]
     d_thr = t.threshold[right]
     fig, axes = plt.subplots(1, 2, figsize=(FULL, 2.55), gridspec_kw=dict(width_ratios=[1.25, 1]))
-    fig.subplots_adjust(wspace=0.3)
+    fig.subplots_adjust(wspace=0.32)
     ax = axes[0]
+    x_max = 1.09                                    # room for the region label inside the axes
     lin, d = m.M[:, 4], 10 ** m.M[:, 1]
     for w, c, lab in [(1, CORAL, "forest is better"), (0, TEAL, "logistic is better")]:
         sel = m.winner == w
         ax.scatter(lin[sel], d[sel], s=14, color=c, edgecolor="white", lw=0.3, label=lab)
     ax.axvline(x_thr, color=NAVY, lw=1)
-    ax.plot([x_thr, 1.01], [10 ** d_thr] * 2, color=NAVY, lw=1)
-    ax.text(x_thr + 0.005, 3, "choose the\nlogistic", fontsize=6.3, color=NAVY)
+    ax.plot([x_thr, x_max], [10 ** d_thr] * 2, color=NAVY, lw=1)
+    ax.set_xlim(right=x_max)
+    ax.text(x_thr + 0.01, 3, "choose the\nlogistic", fontsize=6.3, color=NAVY)
     ax.set_yscale("log")
+    ax.set_yticks([2, 5, 10, 20, 40], labels=["2", "5", "10", "20", "40"])
+    ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     ax.set_xlabel("landmarker: accuracy of a linear discriminant")
     ax.set_ylabel("number of features")
     ax.set_title("(a) Tasks and the learned selection rule", fontsize=7.8)
@@ -190,7 +194,7 @@ def fig_gp():
                 arrowprops=dict(arrowstyle="->", lw=0.7))
     ax.set_xlabel("generation")
     ax.set_ylabel("mean squared error")
-    ax.legend(loc="upper right", fontsize=6.5)
+    ax.legend(loc="lower left", fontsize=6.5)
     save(fig, "gp_evolution")
 
 

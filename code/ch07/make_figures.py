@@ -70,7 +70,7 @@ def fig_similarity():
             ax.plot([R[me, i], R[u, i]], [R[me, j], R[u, j]], color=GRAY, lw=0.6, ls=":")
     ax.set_xlim(1, 5.6)
     ax.set_ylim(1, 5.6)
-    ax.set_xlabel("rating of Space Saga")
+    ax.set_xlabel(r"rating of $\it{Space\ Saga}$")
     ax.set_ylabel("rating of Laugh Club")
     ax.set_title("(b) Users as points: Euclidean distance", fontsize=8)
     save(fig, "similarity")
@@ -86,7 +86,7 @@ def fig_recsys_eval():
     vals = [l03.results[n] for n in names]
     ax.plot(vals, range(len(names)), "o", color=NAVY, ms=5)
     for k, v in enumerate(vals):
-        ax.text(v + 0.004, k, f"{v:.3f}", va="center", fontsize=6.5)
+        ax.text(v + 0.007, k, f"{v:.3f}", va="center", fontsize=6.5)
     ax.set_yticks(range(len(names)))
     ax.set_yticklabels(names, fontsize=6.8)
     ax.invert_yaxis()
@@ -96,16 +96,23 @@ def fig_recsys_eval():
     ax = axes[1]
     colours = {"random": GRAY, "most popular": BRONZE, "matrix factorisation": NAVY,
                "item co-occurrence": TEAL}
-    offsets = {"random": (5, 3), "most popular": (5, -9), "matrix factorisation": (-10, -11),
-               "item co-occurrence": (5, 3)}
+    offsets = {"random": (5, 3), "most popular": (0, -12), "matrix factorisation": (-10, -11),
+               "item co-occurrence": (0, 6)}
     for name, (p, r, n, c, nov, orc) in l05.metrics.items():
         ax.scatter(p, orc, s=30, color=colours[name], zorder=3)
-        ax.annotate(name, (p, orc), textcoords="offset points", xytext=offsets[name], fontsize=6.5)
+        ax.annotate(name, (p, orc), textcoords="offset points", xytext=offsets[name], fontsize=6.5,
+                    # centred on the point near the right edge, so the text stays on the grid
+                    ha="center" if name in ("most popular", "item co-occurrence") else "left")
     ax.set_xlabel("precision@10 on observed test positives")
     ax.set_ylabel("expected precision@10 (simulator)")
     ax.set_xlim(-0.005, 0.11)
     ax.set_ylim(0.4, 0.75)
     ax.set_title("(b) What is measured matters", fontsize=8)
+    # The tight bounding box ignores the width of x labels, so (b)'s would be cut off:
+    # a blank text at its right end makes the page include it.
+    fig.canvas.draw()
+    end = fig.transFigure.inverted().transform(ax.xaxis.label.get_window_extent().max)
+    fig.text(end[0], end[1], " ", ha="right", va="top", fontsize=1)
     save(fig, "recsys_eval")
 
 

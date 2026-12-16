@@ -52,7 +52,7 @@ def fig_fairness_credit():
     pol = four_policies(model.predict_proba(X_va)[:, 1], A_va, Y_va)   # chosen on validation
     fig, axes = plt.subplots(1, 3, figsize=(FULL, 2.3))
     fig.subplots_adjust(wspace=0.38)
-    names = ["group a (70%)", "group b (30%)"]
+    names = ["group $a$ (70%)", "group $b$ (30%)"]
     for g, c in [(0, NAVY), (1, CORAL)]:
         axes[0].hist(R[A_te == g], bins=30, range=(0, 1), density=True, alpha=0.55, color=c, label=names[g])
         fpr, tpr, _ = roc_curve(Y_te[A_te == g], R[A_te == g])
@@ -118,7 +118,7 @@ def fig_linear():
     ax.axvline(0, color=GRAY, ls=":", lw=1)
     ax.set_xlabel("effect = weight $\\times$ feature value")
     ax.set_title("(b) Effect plot", fontsize=8)
-    ax.legend(loc="lower right", fontsize=6.5)
+    ax.legend(loc="center left", bbox_to_anchor=(0.0, 0.3), fontsize=6.5)   # between s6 and age, far from the data
     print(f"  instance {i}: prediction {D[i] @ beta:.1f}, mean {y.mean():.1f}")
     save(fig, "linear_weights")
 
@@ -204,8 +204,8 @@ def fig_importance_h():
     fig.subplots_adjust(wspace=0.3)
     ax = axes[0]
     k = np.arange(10)
-    ax.bar(k - 0.2, imp / imp.sum(), 0.4, color=GOLD, label="impurity (training data)")
-    ax.bar(k + 0.2, perm / perm.sum(), 0.4, color=NAVY, label="permutation (test data)")
+    ax.bar(k - 0.2, imp / imp.sum(), 0.4, color=GOLD, label="impurity\n(training data)")
+    ax.bar(k + 0.2, perm / perm.sum(), 0.4, color=NAVY, label="permutation\n(test data)")
     ax.set_xticks(k)
     ax.set_xticklabels([f"$x_{{{i + 1}}}$" for i in k])
     ax.set_ylabel("normalised importance")
@@ -304,7 +304,7 @@ def fig_counterfactual():
                 arrowprops=dict(arrowstyle="->", lw=0.7))
     ax.plot(*cf[:2], "*", color=GOLD, mec="black", mew=0.5, ms=11)
     ax.annotate("", xy=cf[:2], xytext=peter[:2], arrowprops=dict(arrowstyle="->", color="black", lw=1))
-    ax.annotate(f"counterfactual: P = {f(cf[None])[0]:.2f}", cf[:2], xytext=(36, 0.05), fontsize=7,
+    ax.annotate(f"counterfactual: P = {f(cf[None])[0]:.2f}", cf[:2], xytext=(30, 0.045), fontsize=7,
                 arrowprops=dict(arrowstyle="->", lw=0.7))
     ax.set_xlabel("income (thousand EUR)")
     ax.set_ylabel("debt-to-income ratio")
@@ -378,6 +378,7 @@ def fig_influence():
     ax.set_ylabel("Cook's distance")
     ax.set_title("(b) Deletion diagnostics", fontsize=8)
     print(f"  slopes {full.coef_[0]:.3f} vs {wo.coef_[0]:.3f}; cook max {cook.max():.2f}, next {np.sort(cook)[-2]:.3f}")
+    fig.subplots_adjust(wspace=0.36)     # keeps the y label of (b) clear of panel (a)
     save(fig, "influence")
 
 
@@ -421,14 +422,17 @@ def fig_adversarial():
         print(f"  {name}: " + " ".join(f"{a:.3f}" for a in v))
     ax.set_xlabel("FGSM perturbation $\\varepsilon$ (pixel scale 0-1)")
     ax.set_ylabel("test accuracy")
-    ax.legend(loc="lower left", fontsize=5.6)
+    handles, labels = ax.get_legend_handles_labels()
+    ax_leg = fig.add_subplot(gs[1, 2:])
+    ax_leg.axis("off")
+    ax_leg.legend(handles, labels, loc="center", fontsize=6.4, frameon=False)
     ax.set_ylim(0, 1.02)
     i = int(np.flatnonzero((lr.predict(X_te) == y_te) & (lr.predict(fgsm(lr, X_te, y_te, 0.15)) != y_te))[0])
     xa = fgsm(lr, X_te[i:i + 1], y_te[i:i + 1], 0.15)[0]
     for col, (img, title) in enumerate([(X_te[i], f"original\npredicted {lr.predict(X_te[i:i + 1])[0]}"),
                                         (xa - X_te[i], "perturbation\n$\\pm0.15$"),
                                         (xa, f"adversarial\npredicted {lr.predict(xa[None])[0]}")]):
-        a2 = fig.add_subplot(gs[:, 2 + col])
+        a2 = fig.add_subplot(gs[0, 2 + col])
         a2.imshow(img.reshape(8, 8), cmap="gray_r" if col != 1 else "coolwarm",
                   vmin=0 if col != 1 else -0.2, vmax=1 if col != 1 else 0.2)
         a2.set_title(title, fontsize=6.8)
@@ -460,7 +464,7 @@ def fig_poisoning():
         pred = p >= 0.5
         rows.append((fr, pred[yt == 1].mean(), pred[yt == 0].mean(), np.mean((p > 0.4) & (p < 0.6))))
         models[fr] = (m, chaff)
-    fig, axes = plt.subplots(1, 2, figsize=(FULL, 2.5))
+    fig, axes = plt.subplots(1, 2, figsize=(FULL, 2.6))
     ax = axes[0]
     sub = np.r_[np.arange(0, 1000, 5), np.arange(1000, 2000, 5)]
     ax.scatter(*X[sub][y[sub] == 0].T, s=5, color=TEAL, label="ham")
@@ -475,7 +479,8 @@ def fig_poisoning():
     ax.set_xlim(-4, 4)
     ax.set_ylim(-4, 4)
     ax.set_title("(a) A red-herring poisoning attack", fontsize=8)
-    ax.legend(loc="lower right", fontsize=5.6)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=2, fontsize=6.0,
+              frameon=False, markerscale=1.5, columnspacing=1.2, handletextpad=0.5)
     ax.set_xticks([])
     ax.set_yticks([])
     ax = axes[1]
@@ -490,6 +495,7 @@ def fig_poisoning():
     ax.set_title("(b) Effect on the detector", fontsize=8)
     for row in rows:
         print("  poison %.2f  TPR %.3f  FPR %.3f  band %.3f" % row)
+    fig.subplots_adjust(wspace=0.28, right=0.965)     # y label of (b) clear of (a); x label inside the page
     save(fig, "poisoning")
 
 

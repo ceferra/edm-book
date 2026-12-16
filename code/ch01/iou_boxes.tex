@@ -1,0 +1,31 @@
+% !TEX program = xelatex
+% Figure 1.24(a), larger and darker variant of the TikZ in chapters/ch01-model-evaluation.tex.
+% Build from the book root (fonts/ is a relative path):
+%   xelatex -output-directory=figures/ch01 code/ch01/iou_boxes.tex
+\documentclass[11pt,border=1pt]{standalone}
+\usepackage{amsmath}
+\usepackage{fontspec,unicode-math}
+\setmainfont{LibertinusSerif}[Path=fonts/,Extension=.otf,UprightFont=*-Regular,ItalicFont=*-Italic,
+  BoldFont=*-Semibold,BoldItalicFont=*-SemiboldItalic]
+\setsansfont{LibertinusSans}[Path=fonts/,Extension=.otf,UprightFont=*-Regular,ItalicFont=*-Italic,
+  BoldFont=*-Bold,BoldItalicFont=*-Bold]
+\setmathfont{LibertinusMath-Regular}[Path=fonts/,Extension=.otf]
+\linespread{1.05}
+\usepackage{xcolor,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{edmnavy}{HTML}{233A44}
+\definecolor{edmteal}{HTML}{00796B}
+\definecolor{edmcoral}{HTML}{D9563F}
+\begin{document}
+\begin{tikzpicture}[scale=0.8,font=\footnotesize\sffamily]
+  \draw[step=1,black!20,thin] (1,1) grid (9,8);
+  \fill[edmteal!35] (4,3) rectangle (6,6);
+  \draw[edmnavy,line width=1.6pt] (2,2) rectangle (6,6);
+  \draw[edmcoral,line width=1.6pt,dashed] (4,3) rectangle (8,7);
+  \node[edmnavy,anchor=north,inner sep=3pt] at (4,2) {ground truth $(2,2)$--$(6,6)$};
+  \node[edmcoral,anchor=south,inner sep=3pt] at (6,7) {prediction $(4,3)$--$(8,7)$};
+  \node[edmteal!60!black,font=\normalsize\sffamily] at (5,4.5) {$6$};
+  \foreach \x in {2,4,6,8} \node[below,black!75,font=\scriptsize\sffamily] at (\x,1) {\x};
+  \foreach \y in {2,4,6,8} \node[left,black!75,font=\scriptsize\sffamily] at (1,\y) {\y};
+\end{tikzpicture}
+\end{document}
