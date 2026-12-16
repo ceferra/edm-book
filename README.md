@@ -2,7 +2,7 @@
 
 Course book of the Degree in Data Science (GCD), Universitat Politècnica de València.
 
-Cèsar Ferri, Carlos Monserrat, Yael Moros, Félix Martí, Daniel Romero-Alvarado and Fernando Martínez-Plumed.
+Cèsar Ferri, Carlos Monserrat, Yael Moros-Daval, Félix Martí-Pérez, Daniel Romero-Alvarado and Fernando Martínez-Plumed.
 
 **Read it online: <https://ceferra.github.io/edm-book/>** · PDF: [latest release](https://github.com/ceferra/edm-book/releases/latest)
 

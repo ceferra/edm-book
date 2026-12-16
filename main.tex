@@ -84,7 +84,7 @@
 \else
 \usepackage[colorlinks=true,linkcolor=edmnavy,citecolor=edmteal,urlcolor=edmcoral,
             pdftitle={Evaluation, Deployment and Monitoring of Models},
-            pdfauthor={Cèsar Ferri, Carlos Monserrat, Yael Moros, Félix Martí, Daniel Romero-Alvarado and Fernando Martínez-Plumed}]{hyperref}
+            pdfauthor={Cèsar Ferri, Carlos Monserrat, Yael Moros-Daval, Félix Martí-Pérez, Daniel Romero-Alvarado and Fernando Martínez-Plumed}]{hyperref}
 \fi
 \usepackage[nameinlink,capitalise,noabbrev]{cleveref}
 
@@ -127,7 +127,8 @@
 % the QR code under the description of the code in the preface; the web edition (TeX4ht) shows the link only
 \newcommand{\edmcompanionqrblock}{\ifx\edmcompanionurl\empty\else\ifdefined\HCode\else
   \begin{center}\edmcompanionqr[2cm]\par\smallskip{\small Code and data of the book}\end{center}\fi\fi}
-\def\edmisbn{}                    % e.g. \def\edmisbn{978-...}
+\def\edmisbn{9798153489766}       % ISBN of the paperback (KDP), with the imprint below
+\def\edmimprint{Independently published}
 \titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{edmnavy}}{}{0pt}{}[.]
 \setcounter{secnumdepth}{2}
 \setcounter{tocdepth}{1}
@@ -232,11 +233,15 @@
 \null\vfill
 {\small
 \textbf{Evaluation, Deployment and Monitoring of Models}\par\smallskip
-C\`esar Ferri, Carlos Monserrat, Yael Moros, F\'elix Mart\'i, Daniel Romero-Alvarado and Fernando Mart\'inez-Plumed\par\medskip
+{\rightskip=0pt plus 1fil\relax\mbox{C\`esar Ferri}, \mbox{Carlos Monserrat}, \mbox{Yael Moros-Daval}, \mbox{F\'elix Mart\'i-P\'erez},
+\mbox{Daniel Romero-Alvarado} and \mbox{Fernando Mart\'inez-Plumed}\par}\medskip
 Copyright \textcopyright\ 2026 by the authors. All rights reserved. No part of this book may be reproduced in any
 form without the written permission of the authors, except for brief quotations with attribution.\par\medskip
 First edition, 2026.\par
-\ifx\edmisbn\empty\else ISBN \edmisbn\par\fi
+\ifx\edmisbn\empty\else
+  \ifkdp \edmimprint\par ISBN \edmisbn\par
+  \else Paperback: ISBN \edmisbn\ (\MakeLowercase{\edmimprint})\par\fi
+\fi
 \ifx\edmcompanionurl\empty\else Code and data of the book: \edmcompanionlink\par\fi
 \medskip
 Written for the course \emph{Evaluation, Deployment and Monitoring of Models} of the Degree in Data Science,
@@ -264,7 +269,7 @@ vector field.\par}
 \begin{center}
 {\fontsize{30}{37}\selectfont\bfseries\color{edmnavy} Evaluation, Deployment\\[4pt] and Monitoring of Models\par}
 \vspace{2.2cm}
-{\Large C\`esar Ferri\\[5pt] Carlos Monserrat\\[5pt] Yael Moros\\[5pt] F\'elix Mart\'i\\[5pt] Daniel Romero-Alvarado\\[5pt] Fernando Mart\'inez-Plumed\par}
+{\Large C\`esar Ferri\\[5pt] Carlos Monserrat\\[5pt] Yael Moros-Daval\\[5pt] F\'elix Mart\'i-P\'erez\\[5pt] Daniel Romero-Alvarado\\[5pt] Fernando Mart\'inez-Plumed\par}
 \end{center}
 \clearpage
 \edmcopyrightpage

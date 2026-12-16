@@ -9,9 +9,9 @@ authors:
   - given-names: Carlos
     family-names: Monserrat
   - given-names: Yael
-    family-names: Moros
+    family-names: Moros-Daval
   - given-names: Félix
-    family-names: Martí
+    family-names: Martí-Pérez
   - given-names: Daniel
     family-names: Romero-Alvarado
   - given-names: Fernando
@@ -20,6 +20,9 @@ preferred-citation:
   type: book
   title: "Evaluation, Deployment and Monitoring of Models"
   year: 2026
+  isbn: "9798153489766"
+  publisher:
+    name: "Independently published"
   url: "https://ceferra.github.io/edm-book/"
   authors:
     - given-names: Cèsar
@@ -27,9 +30,9 @@ preferred-citation:
     - given-names: Carlos
       family-names: Monserrat
     - given-names: Yael
-      family-names: Moros
+      family-names: Moros-Daval
     - given-names: Félix
-      family-names: Martí
+      family-names: Martí-Pérez
     - given-names: Daniel
       family-names: Romero-Alvarado
     - given-names: Fernando
