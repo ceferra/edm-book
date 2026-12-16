@@ -392,36 +392,7 @@ on the mistakes of the previous ones.
 
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[font=\scriptsize\sffamily,
-  box/.style={draw=edmnavy,fill=edmnavy!6,rounded corners=2pt,minimum width=15mm,minimum height=6mm,align=center},
-  mod/.style={draw=edmteal,fill=edmteal!10,rounded corners=2pt,minimum width=13mm,minimum height=6mm,align=center},
-  fus/.style={draw=edmcoral,fill=edmcoral!10,rounded corners=2pt,minimum width=14mm,minimum height=7mm,align=center},
-  arr/.style={-{Stealth[length=1.8mm]},edmnavy}]
-  % ---- bagging
-  \node[box] (d) at (0,0) {training\\data};
-  \foreach \i/\y in {1/1.1,2/0,3/-1.1}{
-    \node[box,minimum width=17mm] (b\i) at (2.3,\y) {bootstrap\\sample \i};
-    \node[mod] (m\i) at (4.4,\y) {model \i};
-    \draw[arr] (d.east) -- (b\i.west);
-    \draw[arr] (b\i) -- (m\i);
-  }
-  \node[fus] (v) at (6.3,0) {uniform\\vote};
-  \foreach \i in {1,2,3} \draw[arr] (m\i.east) -- (v.west);
-  \node[font=\small\sffamily\bfseries,text=edmnavy] at (3.2,1.9) {Bagging};
-  % ---- boosting
-  \begin{scope}[xshift=7.6cm]
-    \foreach \i/\y in {1/1.1,2/0,3/-1.1}{
-      \node[box,minimum width=17mm] (w\i) at (0.9,\y) {weighted\\data, round \i};
-      \node[mod] (n\i) at (3.0,\y) {model \i\\[-1pt]$\alpha_\i$};
-      \draw[arr] (w\i) -- (n\i);
-    }
-    \draw[arr,edmcoral] (n1.south west) -- node[left,pos=0.3,text=edmcoral] {reweight} (w2.north east);
-    \draw[arr,edmcoral] (n2.south west) -- node[left,pos=0.3,text=edmcoral] {reweight} (w3.north east);
-    \node[fus] (wv) at (4.9,0) {weighted\\vote};
-    \foreach \i in {1,2,3} \draw[arr] (n\i.east) -- (wv.west);
-    \node[font=\small\sffamily\bfseries,text=edmnavy] at (2.0,1.9) {Boosting};
-  \end{scope}
-\end{tikzpicture}
+\includegraphics{ch02/bagboost}
 \caption{Bagging trains its members independently on bootstrap samples and combines them with a
 uniform vote. Boosting trains them sequentially on reweighted data, increasing the weight of the
 examples misclassified so far, and combines them with a weighted vote.}

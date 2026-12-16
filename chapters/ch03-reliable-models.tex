@@ -398,7 +398,7 @@ constraint, by choosing one threshold per group \citep{barocas2023fairness}:
   \item \emph{single threshold\index{threshold|textbf}}: the same threshold for all the groups;
   \item \emph{independence}: equal acceptance rates in all the groups;
   \item \emph{equality of opportunity\index{fairness!equal opportunity|textbf}}: equal true positive rates\index{true positive rate} in all the groups. It is half of
-        separation\index{fairness!separation}, which also requires equal false positive rates\index{false positive rate} (equalized odds\index{fairness!equalised odds}).
+        separation\index{fairness!separation}, which also requires equal false positive rates\index{false positive rate} (equalised odds\index{fairness!equalised odds}).
 \end{itemize}
 
 \begin{pylisting}[label={lst:policies}]{Thresholds, rates and profit of the four lending policies}
@@ -866,7 +866,7 @@ treatment; for a binary treatment, $Y_0(u)$ and $Y_1(u)$. Only one of them is ob
 Causal inference then becomes a missing-data problem: a typical query is the average effect
 $\E[Y_1-Y_0]$, and estimating it means filling in the missing potential outcomes. Conditioning on the
 features gives the \emph{conditional average treatment effect}, $\mathrm{CATE}(x)=\E[Y_1-Y_0\mid X=x]$, which is
-what uplift\index{uplift modelling} modelling (\cref{sec:uplift}) estimates to decide whom to contact in a campaign\index{mailing campaign} (\cref{sec:uplift}). This becomes
+what uplift\index{uplift modelling} modelling (\cref{sec:uplift}) estimates to decide whom to contact in a campaign\index{mailing campaign}. This becomes
 possible under the following conditions:
 \begin{itemize}
   \item \emph{SUTVA} (stable unit treatment value assumption): the treatment of one unit does not

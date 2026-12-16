@@ -1750,7 +1750,7 @@ mean   0.736    0.855      0.878
 
 \Cref{lst:ct} and \cref{fig:ct} show why the data tests and the quality gate matter. The relationship between
 the features and the target drifts a little every week. A model deployed once and never updated falls from
-an accuracy of 0.901 to 0.531 in twelve weeks. A pipeline that retrains every week on the last three weeks
+an accuracy of 0.898 to 0.547 in twelve weeks. A pipeline that retrains every week on the last three weeks
 and deploys without checks follows the drift, until a faulty join loses the labels of week 6 and fills them
 with zeros. The models trained with that week drop to about 0.75 for the three weeks in which it stays in the
 training window. The continuous training pipeline runs a data quality test, which notices that the

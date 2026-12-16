@@ -1300,7 +1300,7 @@ raises the AUC from 0.805 to 0.815. It rejects a feature built on columns that d
 follows the feedback adds nothing. It rejects the average default rate of each postcode, which uses the target: had it been
 accepted, the cross-validated AUC would have jumped to 0.909, an improvement entirely due to leakage, since that feature
 cannot be computed for a new applicant. It rejects a proposal that quietly removed the customers with low incomes, and a feature
-with no gain. Of six proposals, only one survives. The last two proposals show why the contract checks the original block of columns: one sorts the rows and resets the
+with no gain. Of seven proposals, only one was effective. The last two proposals show why the contract checks the original block of columns: one sorts the rows and resets the
 index, the other rescales an original column, and both would pass a check of the length and the index alone.
 
 \subsection{What remains human}
