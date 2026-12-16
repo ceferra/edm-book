@@ -1150,8 +1150,10 @@ about how the decision threshold will be chosen when the model is deployed. A ch
 
 \subsection{Multiclass ROC analysis}
 
-A full ROC analysis\index{ROC analysis} with $c$ classes would need a space of $c(c-1)$ dimensions. In practice
-the AUC is extended by averaging binary AUCs:
+A full ROC analysis\index{ROC analysis} with $c$ classes would need a space of $c(c-1)$ dimensions, in which the AUC
+becomes the \emph{volume under the ROC surface\index{volume under the ROC surface (VUS)|textbf}} (VUS).
+\citet{ferri2003volume} showed how to compute it exactly for a set of crisp classifiers, but the computation is
+practical only for three or four classes. In practice the AUC is extended by averaging binary AUCs:
 \begin{itemize}
   \item \emph{one-versus-rest}: one AUC per class against all the others, averaged either
         uniformly or weighted by the prior class distribution;
