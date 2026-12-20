@@ -7,14 +7,7 @@
 \addcontentsline{toc}{chapter}{Introduction}
 
 In the spring of 2020, as COVID-19 spread around the world, hundreds of research groups turned to machine
-learning. Within months they had published models that diagnosed the disease from chest radiographs and computed tomography (CT)
-scans, predicted which patients would deteriorate, and forecast the course of the pandemic. Two systematic
-reviews examined them afterwards. \citet{roberts2021common} screened more than two thousand studies on imaging, kept
-the 62 of highest quality and concluded that none of them was of potential clinical use, because of
-methodological flaws and biases. In some of the data sets, for instance, the
-examples without COVID-19 were radiographs of children, so a model could look accurate by recognising
-children. \citet{wynants2020prediction} found that almost all the published prediction models were at high risk\index{AI Act!high-risk systems} of bias, with
-small or unrepresentative data and evaluations that could not be trusted.
+learning. Within months they had published models that diagnosed the disease from chest radiographs and computed tomography (CT) scans, predicted which patients would deteriorate, and forecast the course of the pandemic. Two systematic reviews examined them afterwards. \citet{roberts2021common} screened more than two thousand studies on imaging, kept the 62 of highest quality and concluded that none of them was of potential clinical use, because of methodological flaws and biases. In some of the data sets, for instance, the examples without COVID-19 were radiographs of children, so a model could look accurate by recognising children. \citet{wynants2020prediction} found that almost all the published prediction models were at high risk\index{AI Act!high-risk systems} of bias, with small or unrepresentative data and evaluations that could not be trusted.
 
 The reviews highlighted serious problems in data selection, study design and evaluation, even when
 established learning algorithms were used. The weaknesses lay in the work around the algorithms: how the models were evaluated, on which data they were
@@ -24,7 +17,7 @@ they were going to be used. This book is about that work.
 \section*{The life of a model}
 
 A model has a life that starts long before it is trained and continues long after it is deployed
-(\cref{fig:lifecycle}). Before it is used, we must know how good it is, and for what purpose
+(\cref{fig:lifecycle}). Before it is used, we must know how good it is, and for what purpose it will be used
 (Unit~\ref{ch:evaluation}); decide whether a combination of models would serve better than any single one
 (Unit~\ref{ch:hybrid}); make sure that it is fair, that its decisions can be explained and that it resists
 those who want to fool it (Unit~\ref{ch:reliable}); and build it with as much automation as is wise
@@ -129,14 +122,12 @@ if 30% of the applicants are bad, 9.8% of the approved loans default
 if 50% of the applicants are bad, 20.1% of the approved loans default
 \end{pyoutput}
 
-\begin{itemize}
+\begin{itemize}[itemsep=1pt]
   \item \emph{Is it good?} Its accuracy is 0.752, which sounds respectable until we notice that approving every
         applicant would score 0.700. Accuracy alone says little (Unit~\ref{ch:evaluation}).
   \item \emph{Good for what?} The data set comes with its own costs: approving a bad applicant costs five times
-        more than rejecting a good one. With the default threshold\index{threshold} of 0.5 the model costs 0.868 per applicant;
-        rejecting every applicant whose probability of being bad exceeds $1/6$, the threshold that these costs
-        imply, brings the cost down to 0.530, a reduction of almost 40\% with the \emph{same} model
-        (Unit~\ref{ch:evaluation}).
+        more than rejecting a good one. With the default threshold\index{threshold} of 0.5 the model costs 0.868 per applicant. Thus, rejecting every applicant whose probability of being bad exceeds $1/6$, the threshold that these costs
+        imply, brings the cost down to 0.530, a reduction of almost 40\% with the \emph{same} model (Unit~\ref{ch:evaluation}).
   \item \emph{Good for whom?} The model approves 29\% of the applicants under 25 and 43\% of the others. Is the
         difference justified by their risk, or is the model penalising youth? Answering requires the tools of
         Unit~\ref{ch:reliable}, and in the European Union credit scoring is a \emph{high-risk\index{AI Act!high-risk systems|textbf}} application whose
@@ -144,7 +135,7 @@ if 50% of the applicants are bad, 20.1% of the approved loans default
   \item \emph{Good for how long?} As an illustrative label-shift scenario, suppose the share of bad applicants rose
         from 30\% to 50\% while the model's approval rates within each class stayed unchanged: the same model would
         approve loans of which 20.1\% default, twice the 9.8\% of today, and the bank would only notice months later,
-        when the loans failed to be repaid. Other forms of economic change can alter these rates too. Detecting such changes early is the subject of
+        when the loans failed to be repaid. Other forms of economic change can also alter these rates. Detecting such changes early is the subject of
         Unit~\ref{ch:monitoring}.
 \end{itemize}
 The accuracy does not reveal any of these four answers, and the same four questions arise whatever learning algorithm we use.
@@ -168,7 +159,7 @@ Each unit starts with its learning objectives and ends with a summary, bibliogra
 solutions to selected exercises. Boxes highlight key ideas and common pitfalls. The code is in Python, with
 scikit-learn and the usual scientific libraries; every listing has been executed, and the output printed below
 it is the output it produced. Most examples use synthetic data, generated by the listings themselves, because
-synthetic data let us know the truth and change one thing at a time; real data sets appear where they make a
+synthetic data let us know the truth and change one thing at a time. Real data sets appear where they make a
 point that synthetic data cannot, as in the listing above. The figures are generated by scripts that import the
 same code, so the numbers in the text, in the listings and in the figures agree. All of it is available in the
 companion release of the book\edmcompanionref{}, described in the Preface.

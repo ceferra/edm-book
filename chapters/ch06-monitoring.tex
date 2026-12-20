@@ -26,7 +26,7 @@ multi-armed bandits\index{multi-armed bandit} \citep{ameisen2020building,huyen20
 
 \begin{objectives}
 After studying this unit you should be able to:
-\begin{itemize}
+\begin{itemize}[itemsep=0pt, parsep=0pt]
   \item decide what to monitor in a deployed model (service, data, predictions, performance and
         business metrics) and evaluate a model whose actions hide the ground truth;
   \item define and recognise the types of dataset shift (covariate shift\index{covariate shift}, prior or label shift, and
@@ -397,10 +397,9 @@ with the drift of the inputs helps to decide which alarms need a response (\cref
 
 \subsection{With labels: concept drift}
 
-When the true outcomes arrive, we can watch the errors of the model directly. Concept drift\index{concept drift} detectors monitor
-the stream of errors and signal when its rate increases significantly
+When the true outcomes arrive, we can monitor model errors directly. Concept drift\index{concept drift} detectors monitor the stream of errors and signal when its rate increases significantly
 \citep{gama2014survey,lu2019learning}:
-\begin{itemize}
+\begin{itemize}[itemsep=1pt, parsep=0pt]
   \item the \emph{drift detection method\index{drift detection method (DDM)|textbf}} (DDM, \citealp{gama2004learning}) treats the errors as Bernoulli
         trials. After $i$ examples, the error rate\index{error rate} is $p_i$ with standard deviation
         $s_i=\sqrt{p_i(1-p_i)/i}$. The detector remembers the moment at which $p_i+s_i$ was smallest, with
@@ -573,10 +572,10 @@ and the responses of this section. Several causes often act together, and an eva
 on a hold-out\index{hold-out} if the model hides them, is the way to know whether the model
 has become worse.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering\small
 \caption{Common monitoring signals, their likely causes and the usual responses.}\label{tab:alarms}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{5cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
 Signal & Likely causes & Response\\
 \midrule
@@ -940,7 +939,7 @@ model towards the source weights has the highest mean accuracy at every size in 
 repetitions, from 0.853 with 10 labels to 0.875 with 500: it starts
 from what the source knows and moves only as far as the target data justify.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.75\textwidth]{ch06/transfer}
 \caption{Accuracy on a target task as a function of the number of its labelled examples, for a model trained on the
@@ -1203,14 +1202,13 @@ for name, model in [("good model", {"conversion": 0.052, "errors": 0.001}),
                     ("converts less", {"conversion": 0.046, "errors": 0.001})]:
     print(f"{name:14s} {rollout(model)}")
 false = np.mean(["rolled" in rollout(BASE) for _ in range(2000)])
-print(f"an identical model is rolled back in {false:.1%} of 2000 rollouts "
-      "(10 tests at the 1% level)")
+print(f"identical model: {false:.1%} rollbacks (2000 trials, 10 tests at 1%)")
 \end{pylisting}
 \begin{pyoutput}
 good model     passed every stage, 171,000 requests served during the rollout
 crashes more   rolled back at 1% (errors), 1,000 requests served
 converts less  rolled back at 5% (conversion), 6,000 requests served
-an identical model is rolled back in 6.7% of 2000 rollouts (10 tests at the 1% level)
+identical model: 6.7% rollbacks (2000 trials, 10 tests at 1%)
 \end{pyoutput}
 
 \Cref{lst:canary} rolls out three candidates through five stages (1\%, 5\%, 20\%, 50\% and 95\% of a day's requests,
@@ -1717,7 +1715,7 @@ others have settled. Variants that adapt the bonus to the variance of the reward
 bandit algorithm affect its performance as much as the choice of algorithm. These rankings hold only for these click rates, settings, horizon and ten
 repetitions.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{ch06/experimentation}
 \caption{(a) False positive rate of A/A tests when the significance is checked repeatedly and the test stops at the first significant result.
@@ -1853,7 +1851,7 @@ personalisation that learns online. The LinUCB of the listing chooses by $\argma
 support the off-policy\index{off-policy evaluation} evaluation of other policies (\cref{lst:ips}): that requires randomising part of the traffic, for
 instance by exploring with a small probability, and logging the actual probability of each chosen action.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{ch06/bandits_advanced}
 \caption{(a) Expected clicks lost by Thompson sampling with and without discounting when the best variant changes. (b) A contextual bandit
@@ -1896,8 +1894,7 @@ and action makes this diagnosis possible.
   \item A/B tests need a design fixed in advance (unit, metrics, sample size\index{sample size}, duration), a check of the sample ratio, and an analysis
         whose looks follow a valid sequential rule. CUPED\index{CUPED} reduces the variance with pre-experiment data, sequential designs allow early stopping\index{early stopping} without
         inflating the errors, and off-policy\index{off-policy evaluation} evaluation estimates new policies from randomised logs.
-  \item Multi-armed bandits\index{multi-armed bandit} trade learning and earning continuously. Thompson sampling\index{multi-armed bandit!Thompson sampling} is a robust default, discounting copes with
-        changing rewards, and contextual bandits\index{multi-armed bandit!contextual} learn which variant suits each user.
+  \item Multi-armed bandits\index{multi-armed bandit} balance learning and earning. Thompson sampling\index{multi-armed bandit!Thompson sampling} is a robust default, discounting handles changing rewards, and contextual bandits\index{multi-armed bandit!contextual} learn user-specific preferences.
   \item Applications built on language models need monitoring adapted to free text: costs and latency, feedback,
         abstentions\index{abstention} and groundedness, the topics of the questions, and the version of the model behind the API\index{API}.
 \end{itemize}

@@ -1,11 +1,10 @@
-import numpy as np
 from sklearn.metrics import (confusion_matrix, accuracy_score, recall_score,
                              precision_score, f1_score, balanced_accuracy_score,
                              matthews_corrcoef, cohen_kappa_score)
 
 # Purchase example: 1 = "buy" (positive class), 0 = "no buy"
-y_true = np.array([1, 1, 0, 1, 0, 1, 0, 1, 1, 0])
-y_pred = np.array([1, 0, 1, 1, 0, 0, 0, 1, 1, 0])
+y_true = [1, 1, 0, 1, 0, 1, 0, 1, 1, 0]
+y_pred = [1, 0, 1, 1, 0, 0, 0, 1, 1, 0]
 
 # scikit-learn convention: rows = ACTUAL class, columns = PREDICTED class
 tn, fp, fn, tp = confusion_matrix(y_true, y_pred).ravel()

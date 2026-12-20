@@ -5,7 +5,6 @@ from sklearn.ensemble import GradientBoostingRegressor
 from apartments import FEATURES, apartments
 
 def shapley(f, x, background):
-    """Exact Shapley values; absent features take their values from background data."""
     p = len(x)
     def value(S):                                   # v(S) = E[f(x_S, X_rest)]
         Z = background.copy()
@@ -13,9 +12,8 @@ def shapley(f, x, background):
         return f(Z).mean()
     phi = np.zeros(p)
     for j in range(p):
-        others = [k for k in range(p) if k != j]
         for size in range(p):
-            for S in combinations(others, size):
+            for S in combinations([k for k in range(p) if k != j], size):
                 weight = factorial(size) * factorial(p - size - 1) / factorial(p)
                 phi[j] += weight * (value(S + (j,)) - value(S))
     return phi

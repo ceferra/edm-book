@@ -5,14 +5,15 @@
 \chapter{Learning to Learn}\label{ch:learning}
 
 Data scientists automate other people's work. It is fair to ask how much of their own work can be
-automated, and the question now has practical consequences. A decade ago, a typical project began with days of
+automated. A decade ago, a typical project began with days of
 writing code to load and clean the data, followed by more days of trying models and tuning them by hand.
 Today an AutoML\index{AutoML} system can search hundreds of pipelines overnight, and a large language model\index{large language model (LLM)}\index{language model} can write the
 code of a whole analysis from a sentence such as ``predict which customers are going to leave, and tell me
 why''. Does this make data scientists unnecessary, or does it change what they do?
 
 This unit argues for the second answer. Some steps of a project, such as tuning the hyperparameters of a
-model, are already done almost entirely by machines; others, such as understanding what the client needs, still require people. Between the two lies a wide range of techniques: \begin{itemize}
+model, are already done almost entirely by machines; others, such as understanding what the client needs, still require people. Between the two lies a wide range of techniques: 
+\begin{itemize}[itemsep=0pt, parsep=0pt]
 \item systems that search for the
 best pipeline (automated machine learning);
 \item algorithms that learn from previous learning experiences
@@ -21,7 +22,7 @@ best pipeline (automated machine learning);
 \item large
 language models that act as assistants and agents throughout the process;
 \item techniques that discover how an
-organisation actually works from its event logs\index{event log} (process mining\index{process mining});
+organisation works from its event logs\index{event log} (process mining\index{process mining});
 \item software robots that carry out
 repetitive tasks on a computer (robotic process automation\index{robotic process automation (RPA)}).
 \end{itemize}
@@ -34,7 +35,7 @@ the evaluation methods of the whole book.
 
 \begin{objectives}
 After studying this unit you should be able to:
-\begin{itemize}
+\begin{itemize}[itemsep=0pt, parsep=0pt]
   \item explain which steps of a data science project can be automated, and to what extent;
   \item describe the main tools for automated data wrangling\index{data wrangling}, exploration and feature engineering\index{feature engineering};
   \item formulate automated machine learning as a combined algorithm selection\index{algorithm selection} and hyperparameter
@@ -91,7 +92,7 @@ the more it involves people.
 \begin{table}[htbp]
 \centering\small
 \caption{How far each stage of a data science project can be automated.}\label{tab:automation}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.1cm}X@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2cm}X@{}}
 \toprule
 Stage & Automation & Why\\
 \midrule
@@ -382,7 +383,7 @@ genetic programming\index{genetic programming}. H2O AutoML\index{AutoML} \citep{
 them in stacked ensembles. AutoKeras \citep{jin2019autokeras} searches neural network architectures.
 Commercial cloud services offer AutoML with minimal effort, at a price and as a black box.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering\small
 \caption{Some AutoML systems.}\label{tab:automlsystems}
 \begin{tabularx}{\textwidth}{@{}llX@{}}
@@ -1073,9 +1074,9 @@ program:    ((((y * 2) + (x - y)) * x) - 3)
 simplified: x**2 + x*y - 3
 \end{pyoutput}
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.7\textwidth]{ch04/gp_evolution}
+\includegraphics[width=0.6\textwidth]{ch04/gp_evolution}
 \caption{Error of the best and the median program of each generation in \cref{lst:gp}.}
 \label{fig:gpevo}
 \end{figure}
@@ -1378,6 +1379,7 @@ def simulate_log(n_cases=500, seed=0, noise=0.0):
     return pd.DataFrame(rows, columns=["case", "activity", "timestamp", "resource"])
 \end{pylisting}
 
+
 \Cref{lst:eventlog} simulates the log of a process for handling requests for compensation, modelled on
 the running example of \citet{vanderaalst2016process}. A request is registered ($a$). Then it is examined,
 either thoroughly ($b$) or casually ($c$), and the ticket is checked ($d$); these two activities can happen in any order. Then a
@@ -1517,7 +1519,7 @@ listing computes the time between consecutive events: the slowest transitions ar
 ticket check (more than 40 hours on average), the bottleneck of the process, and a case takes 3.7 days
 on average from its first to its last recorded event.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{ch04/process_dfg}
 \caption{Directly-follows graph of the compensation process. Nodes show the number of executions of each
@@ -1526,7 +1528,7 @@ between the two events. Edges slower than 30 hours are highlighted.}
 \label{fig:dfg}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{ch04/process_petri}
 \caption{Petri net discovered by the alpha algorithm. Boxes are transitions (activities), circles are
@@ -1665,7 +1667,7 @@ create a new process; open the web page of the category in the browser; select, 
 so that the robot goes through all the pages; and add an activity that writes the extracted table to a CSV
 file. From the examples of the third step, the tool infers the rest of the table, which is programming by example\index{programming by example} again. Then run it.
 
-The same logic can be written in a few lines of code. \Cref{lst:rpa} is a robot that reads invoices
+\Cref{lst:rpa} is a robot that reads invoices
 received by e-mail, extracts the supplier, the invoice number, the date and the amount, canonicalises
 dates written in three formats and amounts written with European and English separators, and books the
 invoices that pass the business rules. The cases it cannot handle, an invoice without a number and one

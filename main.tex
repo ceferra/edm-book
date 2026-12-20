@@ -214,6 +214,17 @@
 \AddToHook{env/pylisting/after}{\edm@releasefloats}
 \AddToHook{env/pyoutput/before}{\edm@holdfloats}
 \AddToHook{env/pyoutput/after}{\edm@releasefloats}
+
+% Text colour after boxes that break across pages (XeLaTeX). PGF's xdvipdfmx driver wraps every
+% text box of a picture in two colour pushes and two pops ([1] white, [0] black) to force a colour
+% reset. tcolorbox draws each part of a broken box that way, and a part can open a colour that
+% only the next part closes; the two pops then remove the wrong entries, white can stay on the
+% colour stack and the text after the box comes out invisible. Force the reset with pushes that
+% are popped at once, which never changes the stack. Only the xdvipdfmx driver is affected.
+\@ifundefined{pgfsys@dvipdfmx@start@force@reset@color}{}{%
+  \def\pgfsys@dvipdfmx@start@force@reset@color{%
+    \special{pdf:bcolor [1]}\special{pdf:bcolor [0]}\special{pdf:ecolor}\special{pdf:ecolor}}%
+  \let\pgfsys@dvipdfmx@stop@force@reset@color\pgfsys@dvipdfmx@start@force@reset@color}
 \makeatother
 
 % ------------------------------------------------------------- macros

@@ -31,5 +31,4 @@ for name, model in [("good model", {"conversion": 0.052, "errors": 0.001}),
                     ("converts less", {"conversion": 0.046, "errors": 0.001})]:
     print(f"{name:14s} {rollout(model)}")
 false = np.mean(["rolled" in rollout(BASE) for _ in range(2000)])
-print(f"an identical model is rolled back in {false:.1%} of 2000 rollouts "
-      "(10 tests at the 1% level)")
+print(f"identical model: {false:.1%} rollbacks (2000 trials, 10 tests at 1%)")

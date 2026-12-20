@@ -24,7 +24,7 @@ updating.
 
 \begin{objectives}
 After studying this unit you should be able to:
-\begin{itemize}
+\begin{itemize}[itemsep=0pt, parsep=0pt]
   \item describe the main approaches to recommendation (collaborative filtering\index{collaborative filtering}, content-based\index{content-based filtering} filtering and
         hybrids) and their strengths and weaknesses;
   \item compute user and item similarities and the recommendations of neighbourhood methods by hand, and
@@ -493,11 +493,8 @@ hundred candidates from millions of items, and a slower model that ranks them us
 % ---------------------------------------------------------------------
 \section{Evaluating recommenders}\label{sec:receval}
 
-Recommenders can be evaluated in two ways \citep{herlocker2004evaluating}. When the task is to \emph{predict ratings}, the
-errors of the predicted ratings on held-out data are measured with the RMSE\index{root mean squared error (RMSE)} or the mean absolute error\index{mean absolute error (MAE)}, as in
-\cref{lst:ratingpred}. But users never see predicted ratings: they see a short list of recommendations. The task is then
-\emph{top-$N$ recommendation}, a ranking problem (\cref{sec:other}), measured with:
-\begin{itemize}
+Recommenders can be evaluated in two ways \citep{herlocker2004evaluating}. When the task is to \emph{predict ratings}, prediction errors on the held-out data are measured with the RMSE\index{root mean squared error (RMSE)} or the mean absolute error\index{mean absolute error (MAE)}, as in \cref{lst:ratingpred}. But users never see predicted ratings: they see a short list of recommendations. The task is then \emph{top-$N$ recommendation}, a ranking problem (\cref{sec:other}), measured with:
+\begin{itemize}[itemsep=0pt, parsep=0pt]
   \item \emph{precision\index{precision|textbf}@$N$}: the fraction of the $N$ recommended items that are relevant (for instance, held-out items the
         user rated highly);
   \item \emph{recall\index{recall|textbf}@$N$}: the fraction of the user's relevant items that appear among the $N$ recommendations;
@@ -505,7 +502,8 @@ errors of the predicted ratings on held-out data are measured with the RMSE\inde
         by $1/\log_2(\text{position}+1)$, and normalises by the best possible list \citep{jarvelin2002cumulated}.
 \end{itemize}
 Accuracy is not the only criterion. A recommender that suggests the same bestsellers to everybody may be accurate and still useless,
-so measures \emph{beyond accuracy} complement it \citep{kaminskas2016diversity}: \begin{itemize}
+so measures \emph{beyond accuracy} complement it \citep{kaminskas2016diversity}: 
+\begin{itemize}[itemsep=0pt, parsep=0pt]
 \item \emph{coverage\index{coverage|textbf}}, the share of the catalogue
 that is ever recommended; \item \emph{novelty\index{novelty|textbf}}, how unknown the recommended items are (measured, for instance, by
 $-\log_2$ of their popularity); \item \emph{diversity\index{diversity|textbf}\index{diversity!of recommendations|textbf}} within each list; \item \emph{serendipity}, recommending relevant items that the
@@ -625,6 +623,7 @@ accuracy (\cref{ch:monitoring}).
 
 % =====================================================================
 \section{Customer relationship management}\label{sec:crm}
+
 
 \emph{Customer relationship management\index{customer relationship management (CRM)|textbf}} is the process by which an organisation manages its interactions with its
 customers, past, present and potential, using the data it collects about them through every channel: purchases, the

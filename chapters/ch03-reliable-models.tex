@@ -24,7 +24,7 @@ the European AI Act\index{AI Act}, which turns many of these concerns into legal
 
 \begin{objectives}
 After studying this unit you should be able to:
-\begin{itemize}
+\begin{itemize}[itemsep=0pt, parsep=0pt]
   \item recognise the sources of unfairness along the life cycle of a data-driven decision
         system (measurement, learning, action and feedback);
   \item define and compute the main group fairness criteria (independence, separation\index{fairness!separation} and
@@ -552,7 +552,6 @@ where $P_i\subseteq\{X_1,\dots,X_d\}$ are the \emph{parents} (direct causes) of 
 graph\index{causal graph|textbf}} has one node per variable and an edge from each parent to its child; we assume it is
 acyclic. Executing the assignments in order generates a joint distribution $P_M$.
 \end{definition}
-
 \begin{example}{Exercise, overweight and heart disease}{heart}
 An individual exercises regularly with probability 1/2. With probability 1/3 they have a latent
 disposition to overweight, which manifests itself only without regular exercise; and without
@@ -618,8 +617,8 @@ cause} of its children and an \emph{indirect cause} of all its descendants. Thre
   \item a \emph{collider\index{collider|textbf}} $X\rightarrow Z\leftarrow Y$: $Z$ is a common effect. $X$ and $Y$ are
         independent, but conditioning on $Z$ \emph{creates} an association between them. Two
         unrelated diseases become negatively correlated among hospital patients, because having
-        either one is enough to be admitted; and an admission test may seem uninformative when it
-        is studied only among admitted students, who were selected partly because of it.
+        either one is enough to be admitted; and being good-looking and being intelligent may seem negatively
+        correlated if you only look at your circle of friends, chosen for being one or the other.
 \end{itemize}
 
 \begin{figure}[htbp]
@@ -1569,9 +1568,7 @@ data set, obtain the predictions $\hat y$ of the black box on it, train an inter
 \begin{equation}
   R^2=1-\frac{\sum_i(\hat y_*^{(i)}-\hat y^{(i)})^2}{\sum_i(\hat y^{(i)}-\bar{\hat y})^2},
 \end{equation}
-where $\hat y_*$ are the predictions of the surrogate. Only then is the surrogate interpreted. In
-\cref{lst:importance}, a tree of depth 2 captures 51\% of the variance of the forest's predictions,
-depth 3 captures 75\% and depth 5 captures 88\%.
+where $\hat y_*$ are the surrogate's predictions. Only then is the surrogate interpreted. In \cref{lst:importance}, trees of depths 2, 3 and 5 capture 51\%, 75\% and 88\% of the variance of the forest's predictions, respectively.
 
 The method is flexible, intuitive, and its fidelity\index{fidelity} is easy to measure, but several cautions apply.
 Its conclusions concern the model. They say nothing directly about the data. There is no clear cut-off for a good
@@ -1583,7 +1580,7 @@ particular point, the surrogate becomes \emph{local}, which leads to LIME\index{
 
 LIME\index{LIME} (local interpretable model-agnostic explanations, \citealp{ribeiro2016should}) was introduced in
 \cref{sec:drawbacks}. To explain the prediction of a black box $f$ for an instance $x$, it
-\begin{enumerate}
+\begin{enumerate}[itemsep=0pt, parsep=0pt]
   \item generates a data set of perturbed instances and obtains the black box predictions for them;
   \item weights the new samples by their proximity to $x$, with a kernel $\pi_x$;
   \item fits a weighted interpretable model (a Lasso, a short tree) with a small number $K$ of features;
@@ -1693,7 +1690,6 @@ from sklearn.ensemble import GradientBoostingRegressor
 from apartments import FEATURES, apartments
 
 def shapley(f, x, background):
-    """Exact Shapley values; absent features take their values from background data."""
     p = len(x)
     def value(S):                                   # v(S) = E[f(x_S, X_rest)]
         Z = background.copy()
@@ -1701,9 +1697,8 @@ def shapley(f, x, background):
         return f(Z).mean()
     phi = np.zeros(p)
     for j in range(p):
-        others = [k for k in range(p) if k != j]
         for size in range(p):
-            for S in combinations(others, size):
+            for S in combinations([k for k in range(p) if k != j], size):
                 weight = factorial(size) * factorial(p - size - 1) / factorial(p)
                 phi[j] += weight * (value(S + (j,)) - value(S))
     return phi
@@ -1861,14 +1856,7 @@ decision: approved
   debt_ratio: 0.450 -> 0.139
 \end{pyoutput}
 
-\Cref{lst:counterfactual} and \cref{fig:counterfactual} find a counterfactual for Peter with the
-logistic regression of \cref{lst:odds}, allowing only his income and debt ratio to change and keeping
-them within the range of the data. His probability of repaying is 0.289; reducing his debt ratio from
-0.45 to 0.14 raises it to 0.507, just above the bank's threshold of 0.5. The search aims slightly above
-the threshold and the listing checks the decision: a counterfactual is valid only if it obtains the
-desired decision, and accepting any point within a tolerance on either side of 0.5 could leave Peter
-still rejected. The $L_1$ distance produced a sparse answer: it
-was cheaper, in units of median absolute deviation, to reduce the debt than to increase the income.
+\Cref{lst:counterfactual} and \cref{fig:counterfactual} find a counterfactual for Peter with the logistic regression of \cref{lst:odds}, varying only his income and debt ratio within the data range. His probability of repaying is 0.289; reducing his debt ratio from 0.45 to 0.14 raises it to 0.507, just above the bank's 0.5 threshold. The search aims slightly above the threshold and the listing checks the decision: a counterfactual is valid only if it obtains the desired decision, and accepting points within a tolerance around 0.5 could leave Peter still rejected. The $L_1$ distance produced a sparse answer showing that it was cheaper, in units of median absolute deviation, to reduce debt than to increase income.
 
 \begin{figure}[htbp]
 \centering
@@ -1992,7 +1980,7 @@ participants understand a classification better than random examples. The drawba
 numbers of prototypes and criticisms must be chosen (a plot of $\mathrm{MMD}^2$ against the number of
 prototypes helps), as must the kernel and its scale, and that all features are used, relevant or not.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.58\textwidth]{ch03/mmd_critic}
 \caption{Prototypes and criticisms selected by MMD-critic on a two-dimensional data set.}
@@ -2052,7 +2040,7 @@ In \cref{lst:influence} and \cref{fig:influence}, a single instance with an extr
 does not follow the trend changes the slope of a regression from 2.12 to 0.88; its Cook's distance is
 17.5, while the next largest is 0.14.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{ch03/influence}
 \caption{(a) A linear regression with and without one influential instance. (b) Cook's distance of each

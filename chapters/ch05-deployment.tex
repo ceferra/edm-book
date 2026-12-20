@@ -6,26 +6,16 @@
 
 On the morning of 1 August 2012, Knight Capital, one of the largest traders of American equities, started using new
 software on the servers that sent its orders to the stock market. A technician had not copied the new code to one of
-the eight servers, where an obsolete function, reactivated by a flag that the new code reused, began to send orders
-that nobody had intended. In 45 minutes the firm lost more than 460 million dollars; it had to be rescued by investors
+the eight servers, where an obsolete function, reactivated by a flag that the new code reused, began sending unintended orders. In 45 minutes the firm lost more than 460 million dollars; it had to be rescued by investors
 and was taken over the following year \citep{sec2013knight}. Knight's software was not a machine learning model, but
 its failure shows what can go wrong in any deployment\index{deployment}: a manual step, no automated check that every server ran the same
-version, and no quick way of stopping. Deploying models adds risks of its own to these.
+version, and no quick way of stopping. Model deployment adds risks of its own.
 
-A prediction model creates value only when its users can reach its outputs reliably. Deployment is the step that puts a model in front
-of its users, and it is where many data science projects fail: \citet{paleyes2022challenges} survey case studies of
-models that worked in the laboratory and never reached production, or reached it and broke. This unit first covers \emph{how} a model will serve its predictions: on a server that answers requests one by
-one or in batches, on the user's own device, and, for training, federated learning\index{federated learning}, which learns
-from data that stay on the devices and can produce a shared model or personalised ones. It then covers the \emph{infrastructure} that makes deployment
-reliable and repeatable: version control for code and data, experiment tracking\index{experiment tracking}, automated tests,
-packaging, and pipelines that retrain and redeploy models automatically, a set of practices known
-as ModelOps\index{ModelOps} or MLOps\index{MLOps} \citep{kreuzberger2023mlops}. We follow the approach of
-\citet{ameisen2020building} for the first half and of \citet{dubovikov2019managing} for the
-second.
+A prediction model creates value only when its outputs are reliably accessible. Deployment puts models in the hands of users, and many data science projects fail at this stage: \citet{paleyes2022challenges} survey case studies of models that worked in the laboratory and never reached production, or reached it and broke. This unit first covers \emph{how} a model will serve its predictions: on a server that answers requests one by one or in batches, on the user's own device, and, for training, federated learning\index{federated learning}, which learns from data that stay on the devices and can produce a shared model or personalised ones. It then covers the \emph{infrastructure} that makes deployment reliable and repeatable: version control for code and data, experiment tracking\index{experiment tracking}, automated tests, packaging, and pipelines that retrain and redeploy models automatically, a set of practices known as ModelOps\index{ModelOps} or MLOps\index{MLOps} \citep{kreuzberger2023mlops}. We follow the approach of \citet{ameisen2020building} for the first half and of \citet{dubovikov2019managing} for the second.
 
 \begin{objectives}
 After studying this unit you should be able to:
-\begin{itemize}
+\begin{itemize}[itemsep=0pt, parsep=0pt]
   \item choose a deployment option (server-side\index{server-side deployment} streaming or batch, client-side\index{client-side deployment} on device or in
         the browser, federated learning) from the latency\index{latency}, hardware, network, privacy, cost and
         complexity requirements of an application;
@@ -517,7 +507,7 @@ Personalisation has a cost, though: the fine-tuned models are worse on the digit
 write (0.854), a trade-off that depends on whether the user's future data will look like their past
 data.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{ch05/federated}
 \caption{Federated learning on non-IID digits. (a) Accuracy of the federated model after each
@@ -1290,6 +1280,7 @@ that the team can compare variants and choose the best by its metrics. A simple 
 spreadsheet or a CSV file, versioned in Git\index{Git} with the code, with one row per experiment and, at least, the
 columns of \cref{tab:tracking}.
 
+
 \begin{table}[htbp]
 \centering\small
 \caption{A minimum set of columns for an experiment log.}\label{tab:tracking}
@@ -1622,7 +1613,7 @@ them to the target server, and launch the new version.
 for, and continuous training is not hard either, as long as the pipeline can be launched from the command
 line, for instance with \texttt{dvc repro}. \Cref{lst:gitlabci} sketches such a pipeline for GitLab CI/CD.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}[font=\scriptsize\sffamily,
   st/.style={draw=edmnavy,fill=edmnavy!6,rounded corners=2pt,minimum height=8mm,minimum width=15mm,align=center},
@@ -1760,7 +1751,7 @@ accuracy over the twelve weeks is 0.878, against 0.855 without checks and 0.736 
 simulation knows the true labels of every week; in production they may arrive late, while the data test can
 work as soon as the data arrive.)
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.78\textwidth]{ch05/continuous_training}
 \caption{Accuracy in production of a static model, of weekly retraining without checks, and of continuous
@@ -1924,10 +1915,10 @@ a real problem (a CSV experiment log before a tracking server, a script before a
 tools only when their benefit outweighs the cost of learning and maintaining them. A small, well-integrated
 stack is better than a large collection of tools that nobody fully masters.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering\small
 \caption{A toolbox for ModelOps.}\label{tab:stack}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}X@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.5cm}X@{}}
 \toprule
 Need & Tools\\
 \midrule
