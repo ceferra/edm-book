@@ -1,6 +1,7 @@
 """Full-wrap paperback cover for Amazon KDP (8.5 x 11 in, standard colour, white paper).
 
-Spine width = page count x 0.002347 in (KDP, colour interiors); bleed 0.125 in on every edge.
+Spine width = page count x 0.002252 in (KDP, standard colour; premium colour paper is thicker, 0.002347);
+bleed 0.125 in on every edge.
 Reads the page count of ../../kdp.pdf, draws the artwork of generar.py (seed 42) on the front,
 writes kdp-cover.tex and compiles it with XeLaTeX. Run: python make_kdp_cover.py"""
 import pathlib
@@ -12,7 +13,7 @@ import cairosvg
 import generar
 
 HERE = pathlib.Path(__file__).parent
-BLEED, TRIM_W, TRIM_H, PER_PAGE = 0.125, 8.5, 11.0, 0.002347
+BLEED, TRIM_W, TRIM_H, PER_PAGE = 0.125, 8.5, 11.0, 0.002252
 
 pages = int(re.search(r"Pages:\s+(\d+)", subprocess.run(["pdfinfo", str(HERE / "../../kdp.pdf")],
                                                          capture_output=True, text=True).stdout).group(1))
