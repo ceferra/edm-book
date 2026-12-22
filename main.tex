@@ -17,8 +17,9 @@
 
 % ----------------------------------------------------------------- layout
 \ifkdp   % 8.5 x 11 in; KDP minimum margins for 301-500 pages: 0.625 in inside, 0.25 in outside
-  \usepackage[paperwidth=8.5in,paperheight=11in,inner=31mm,outer=27mm,top=22mm,bottom=25mm,
-              headheight=14pt,headsep=8mm,footskip=12mm]{geometry}
+  % text block as high as in the digital edition (240 mm), so both break pages at the same places
+  \usepackage[paperwidth=8.5in,paperheight=11in,inner=31mm,outer=27mm,top=20mm,bottom=19.4mm,
+              headheight=14pt,headsep=8mm,footskip=11mm]{geometry}
 \else
 \usepackage[a4paper,inner=28mm,outer=24mm,top=27mm,bottom=30mm,
             headheight=14pt,headsep=8mm,footskip=12mm]{geometry}
