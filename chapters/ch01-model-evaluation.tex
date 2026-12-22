@@ -1548,7 +1548,7 @@ who respond to a campaign\index{mailing campaign}. Imbalance\index{class imbalan
 \begin{example}{Detecting a rare event}{valves}
 A plant monitors 100,000 safety valves, of which 500 (0.5\%) are faulty (\emph{open}) and must
 be inspected; the rest are \emph{closed}. Three classifiers produce these confusion matrices\index{confusion matrix}
-(rows: predicted; columns: actual):
+(rows: predicted; columns: actual) and metrics:
 \begin{center}\small
 \begin{tabular}{@{}lcc@{\qquad}lcc@{\qquad}lcc@{}}
 \toprule
@@ -1559,7 +1559,6 @@ CLOSE & 200 & 99,000 & CLOSE & 500 & 99,500 & CLOSE & 100 & 94,100\\
 \bottomrule
 \end{tabular}
 \end{center}
-Their metrics are:
 \begin{center}\small
 \begin{tabular}{@{}lccc@{}}
 \toprule
@@ -1576,13 +1575,14 @@ Kappa & \textbf{0.458} & 0 & 0.119\\
 \bottomrule
 \end{tabular}
 \end{center}
+\end{example}
+
 The classifier with the lowest error, $c_2$, never detects a faulty valve: it simply predicts
 the majority class. Balanced accuracy and the G-mean prefer $c_3$, which finds 80\% of the
 faulty valves at the price of 5400 unnecessary inspections. $F_1$, MCC and kappa prefer $c_1$,
 which is much more precise. The metrics alone cannot decide which one is better; that depends on the
 consequences of each type of error. We will come back to this example in
 \cref{sec:costs}.
-\end{example}
 
 \begin{keyidea}
 When classes are imbalanced\index{class imbalance}, avoid metrics centred only on counting mistakes (accuracy,

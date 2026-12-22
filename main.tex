@@ -117,15 +117,23 @@
 \titleformat{name=\chapter,numberless}[display]
   {\normalfont\bfseries\color{edmnavy}}{}{0pt}{\fontsize{28}{34}\selectfont}
 \titlespacing*{\chapter}{0pt}{0pt}{34pt}
-\titleformat{\section}{\normalfont\Large\bfseries\color{edmnavy}}{\thesection}{0.8em}{}
-\titleformat{\subsection}{\normalfont\large\bfseries\color{edmnavy}}{\thesubsection}{0.8em}{}
-\titleformat{\subsubsection}{\normalfont\normalsize\bfseries\color{edmnavy}}{\thesubsubsection}{0.8em}{}
-% keep every heading and its hyperlink anchor on the same page (bookmarks, TOC links)
-\usepackage{needspace}
+\titleformat{\section}{\normalfont\Large\bfseries\color{edmnavy}\nobreak}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{edmnavy}\nobreak}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries\color{edmnavy}\nobreak}{\thesubsubsection}{0.8em}{}
+% A page can end before a heading, but not between its hyperlink anchor, the heading and the text (or the next
+% heading) that follows. titlesec puts the anchor before the place where the page can end, so the bookmarks and the
+% links of the table of contents could lead to the page before the heading: here that place comes first (and the
+% \nobreak after the colour in \titleformat closes the only other place).
+\makeatletter
+\apptocmd{\ttl@labelling}{\ifvmode\nobreak\fi}{}{\PackageWarning{edm}{titlesec has changed: check the bookmarks}}
+\newcommand{\sectionbreak}{}
+\newcommand{\subsectionbreak}{}
+\newcommand{\edmheadingbreak}{\par\if@nobreak\else\addpenalty\@secpenalty\fi}
+\makeatother
 \let\edmoldsection\section
-\renewcommand{\section}{\needspace{3.5\baselineskip}\edmoldsection}
+\renewcommand{\section}{\edmheadingbreak\edmoldsection}
 \let\edmoldsubsection\subsection
-\renewcommand{\subsection}{\needspace{3\baselineskip}\edmoldsubsection}
+\renewcommand{\subsection}{\edmheadingbreak\edmoldsubsection}
 \input{figures/cover/coverlines}
 \usepackage{qrcode}
 % Address of the public repository with the code of the book. While it is empty, the book prints no address.
@@ -159,9 +167,13 @@
 \fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
 
 % ------------------------------------------------------------- boxes
-\tcbset{edmbox/.style={enhanced,breakable,boxrule=0.6pt,arc=2pt,
+% The line spacing in the boxes can shrink a little, and so can the air above and below the code: this is
+% used only in the boxes that would otherwise be cut by a few lines (see "Boxes and page breaks" below).
+\newcommand{\edmelastic}[1]{\baselineskip=1\baselineskip minus #1\relax}
+\newlength{\edmboxskip}\setlength{\edmboxskip}{10pt}   % space above and below the boxes
+\tcbset{edmbox/.style={enhanced,breakable,boxrule=0.6pt,arc=2pt,fontupper=\edmelastic{0.8pt},
   left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\sffamily\bfseries\small,
-  before skip=10pt plus 2pt,after skip=10pt plus 2pt}}
+  before skip=1\edmboxskip plus 2pt,after skip=1\edmboxskip plus 2pt}}
 \newtcolorbox{keyidea}[1][]{edmbox,colback=edmnavy!4,colframe=edmnavy,title={Key idea},#1}
 \newtcolorbox{pitfall}[1][]{edmbox,colback=edmcoral!5,colframe=edmcoral,title={Pitfall},#1}
 \newtcolorbox{further}[1][]{edmbox,colback=edmteal!5,colframe=edmteal,title={Going further},#1}
@@ -175,23 +187,27 @@
    description font=\mdseries}{def}
 
 % ---------------------------------------------------------- code listings
-\lstdefinestyle{pystyle}{language=Python,basicstyle=\ttfamily\footnotesize,
+\newcommand{\edmkind}{0}   % 1: listing, 2: output, 0: any other box (used in "Boxes and page breaks" below)
+\tcbset{edm listing/.code={\renewcommand{\edmkind}{1}},edm output/.code={\renewcommand{\edmkind}{2}}}
+\lstdefinestyle{pystyle}{language=Python,basicstyle=\ttfamily\footnotesize\edmelastic{1pt},
+  aboveskip=6pt minus 5pt,belowskip=6pt minus 5pt,
   keywordstyle=\color{edmindigo},commentstyle=\color{edmteal}\itshape,
   stringstyle=\color{edmcoral},showstringspaces=false,columns=fullflexible,
   keepspaces=true,breaklines=true,upquote=true,tabsize=4,
   morekeywords={True,False,None,lambda,as,with}}
-\lstdefinestyle{outstyle}{basicstyle=\ttfamily\footnotesize,columns=fullflexible,
+\lstdefinestyle{outstyle}{basicstyle=\ttfamily\footnotesize\edmelastic{1pt},columns=fullflexible,
+  aboveskip=6pt minus 5pt,belowskip=6pt minus 5pt,
   keepspaces=true,breaklines=true,upquote=true}
 \newtcblisting[auto counter,number within=chapter,crefname={Listing}{Listings}]{pylisting}[2][]{%
   enhanced,breakable,listing only,listing engine=listings,listing options={style=pystyle},
   colback=edmnavy!3,colframe=edmnavy!70,boxrule=0.5pt,arc=2pt,
   left=5pt,right=5pt,top=2pt,bottom=2pt,
   fonttitle=\sffamily\bfseries\footnotesize,title={Listing~\thetcbcounter\quad #2},
-  before skip=10pt,after skip=4pt,#1}
+  before skip=\edmboxskip,after skip=\edmboxskip,edm listing,#1}
 \newtcblisting{pyoutput}{enhanced,breakable,listing only,listing engine=listings,
   listing options={style=outstyle},colback=black!4,colframe=black!25,boxrule=0.4pt,
   arc=2pt,left=5pt,right=5pt,top=1pt,bottom=1pt,fonttitle=\sffamily\footnotesize,
-  coltitle=black!75,colbacktitle=black!8,title={Output},before skip=2pt,after skip=10pt}
+  coltitle=black!75,colbacktitle=black!8,title={Output},before skip=2pt,after skip=\edmboxskip,edm output}
 
 % Keep floats out of listings and their outputs. While a listing or an output box is typeset, no
 % float can be placed (top or bottom of a page, or float page), so a box that breaks across pages
@@ -199,7 +215,16 @@
 % box did break, no later float can go above its last part either.
 \makeatletter
 \newcount\edm@boxstartpage
+\newcommand{\edm@held}{}
+\newcommand{\edm@restorefloats}{%
+  {\let\@elt\relax \xdef\@deferlist{\edm@held\@deferlist}}\global\let\edm@held\@empty}
+\newdimen\edm@prevdepth
+\newskip\edm@lastskip
 \newcommand{\edm@holdfloats}{%
+  \par \global\edm@prevdepth\prevdepth \global\edm@lastskip\lastskip
+  % if the text so far fills the page, the page ends now, before the floats are held
+  \if@nobreak\else \vskip-\edm@lastskip \penalty\z@ \vskip\edm@lastskip \fi
+  \global\let\edm@held\@deferlist \global\let\@deferlist\@empty
   \global\edm@boxstartpage\c@page
   \xdef\edm@floatsettings{%
     \global\c@topnumber\the\c@topnumber\relax
@@ -209,12 +234,169 @@
   \global\c@topnumber\z@ \global\c@bottomnumber\z@ \global\c@totalnumber\z@
   \gdef\floatpagefraction{2}}
 \newcommand{\edm@releasefloats}{%
-  \edm@floatsettings
+  \edm@floatsettings \edm@restorefloats
   \ifnum\c@page>\edm@boxstartpage\relax \suppressfloats[t]\fi}
+% The output goes close to its listing (\edmoutputskip), unless one of them has become a float
+\newlength{\edmoutputskip}\setlength{\edmoutputskip}{4pt}
+\newif\ifedm@listingfloats
+\newif\ifedm@joined
+\newcommand{\edm@joinlisting}{\par \global\edm@joinedfalse
+  \ifedm@listingfloats\else \ifdim\lastskip=\edmboxskip
+    \vskip-\lastskip \vskip\edmoutputskip \global\edm@joinedtrue \fi\fi}
 \AddToHook{env/pylisting/before}{\edm@holdfloats}
 \AddToHook{env/pylisting/after}{\edm@releasefloats}
-\AddToHook{env/pyoutput/before}{\edm@holdfloats}
+\AddToHook{env/pyoutput/before}{\edm@joinlisting \edm@holdfloats}
 \AddToHook{env/pyoutput/after}{\edm@releasefloats}
+
+% Boxes and page breaks. When a box does not fit in the rest of the page:
+%   1. if it is too long by a little, its elastic spaces shrink and the page is enlarged by up to
+%      \edm@enlarge, so that it is not cut by a few lines;
+%   2. otherwise, a listing or an output goes to the top of the next page, like a figure, and the text that
+%      follows it fills this page. The output goes with its listing, and no listing overtakes another one.
+%      A listing higher than \edm@floatmax goes to a page of its own; if it is longer than a page, it is
+%      broken (4). If less than \edm@gaplisting of this page is left, the listing just starts the next one;
+%   3. any other box goes to the next page (with the heading, if it comes right after one) if that leaves no
+%      more than \edm@gap of this page blank, or \edm@gapshort for boxes up to \edm@short high;
+%   4. otherwise the box is broken, with at least \edm@minfirst in the first part and \edm@minpart in the last.
+\newcommand{\edm@enlarge}{12pt}
+\newcommand{\edm@floatmax}{0.95\textheight}
+\newcommand{\edm@gaplisting}{0.07\textheight}
+\newcommand{\edm@gap}{0.2\textheight}
+\newcommand{\edm@gapshort}{0.3\textheight}
+\newcommand{\edm@short}{0.6\textheight}
+\newcommand{\edm@minfirst}{80pt}
+\newcommand{\edm@minpart}{115pt}
+\newif\ifedm@fits
+\newif\ifedm@move
+\newif\ifedm@float
+\newif\ifedm@pending
+% \edm@squeeze looks for the reduction of the box (in \@tempdima) that makes it fit, enlarging the page as
+% little as possible; \edm@fits tells whether the glue of the box can shrink that much
+\newcommand{\edm@trysqueeze}[1]{\ifedm@fits\else
+  \@tempdima\dimexpr\tcb@h@total-\tcb@h@page-#1\relax
+  \ifdim\@tempdima>\z@
+    \begingroup \vfuzz\maxdimen \vbadness\@M
+    \setbox\@tempboxa\vbox to\dimexpr\ht\tcb@upperbox-\@tempdima\relax{\unvcopy\tcb@upperbox}%
+    \ifnum\badness<\@m \aftergroup\edm@fitstrue \fi
+    \endgroup
+  \else \@tempdima\z@ \edm@fitstrue \fi \fi}
+\newcommand{\edm@squeeze}{\edm@fitsfalse
+  \edm@trysqueeze\z@ \edm@trysqueeze{3pt}\edm@trysqueeze{6pt}\edm@trysqueeze{9pt}\edm@trysqueeze\edm@enlarge}
+\newcommand{\edm@fitbox}{\edm@squeeze
+  \ifedm@fits \ifdim\@tempdima>\z@
+    \setbox\tcb@upperbox\vbox to\dimexpr\ht\tcb@upperbox-\@tempdima\relax{\unvbox\tcb@upperbox}%
+    \tcbdimto\tcb@h@upper{\ht\tcb@upperbox+\dp\tcb@upperbox}%
+    \tcb@comp@h@total@standalone
+  \fi\fi}
+\newcommand{\edm@decide}{\edm@movefalse
+  \ifdim\tcb@h@total>\edm@short\relax
+    \ifdim\tcb@h@page>\edm@gap\relax \else
+      % a box longer than a page moves only if that saves one part or if its first part would be very short
+      \ifdim\tcb@h@total>\dimexpr\textheight+50pt\relax
+        \ifdim\dimexpr\tcb@h@total-\tcb@h@page\relax>\textheight \edm@movetrue \fi
+        \ifdim\tcb@h@page<\edm@minfirst\relax \edm@movetrue \fi
+      \else \edm@movetrue \fi \fi
+  \else
+    \ifdim\tcb@h@page>\edm@gapshort\relax \else \edm@movetrue \fi \fi}
+% \edm@balance: part of the page to leave blank so that the last part of the box is not too short
+\newcommand{\edm@shrinkfirst}{0pt}
+\newcommand{\edm@balance}{%
+  \@tempdima\dimexpr\tcb@h@total-\tcb@h@page\relax
+  \@whiledim\@tempdima>\textheight\do{\advance\@tempdima-\textheight}%
+  \ifdim\@tempdima<\edm@minpart\relax
+    \edef\edm@shrinkfirst{\the\dimexpr\edm@minpart-\@tempdima\relax}\fi}
+% Listings and outputs. \edm@lastfloat is the last one that became a float; while it is among the deferred
+% floats, the listings that come after it have to wait as well
+\newcommand{\edm@lastfloat}{\edm@none}
+\newcommand{\edm@checkpending}{\edm@pendingfalse
+  \begingroup \def\@elt##1{\expandafter\ifx\edm@lastfloat##1\aftergroup\edm@pendingtrue\fi}%
+  \edm@held \@deferlist \endgroup}
+\newcommand{\edm@floatspec}{}
+\newcommand{\edm@floatskip}{}   % correction of the space after the float
+\newcommand{\edm@floatdecide}{\edm@floatfalse
+  \def\edm@floatspec{!t}\def\edm@floatskip{-4pt}%
+  \ifnum\edmkind=\@ne
+    \global\edm@listingfloatsfalse \edm@checkpending
+    \ifedm@pending \edm@floattrue \else \edm@floatifneeded \fi
+    \ifedm@float \ifdim\tcb@h@total>\edm@floatmax\relax
+      \let\edm@room\tcb@h@page \tcbdimto\tcb@h@page{\textheight}\edm@fitbox \let\tcb@h@page\edm@room
+      \ifedm@fits \def\edm@floatspec{!p}\def\edm@floatskip{-\edm@enlarge}\else \edm@floatfalse \ifedm@pending \edm@flush \fi \fi
+    \fi \fi
+    \ifedm@float \global\edm@listingfloatstrue \fi
+  \fi
+  \ifnum\edmkind=\tw@
+    \ifedm@listingfloats \edm@floattrue
+      % its listing goes just above: \floatsep, less the two corrections, is \edmoutputskip
+      \edm@checkpending \ifedm@pending \ht\edm@lastfloat\dimexpr\ht\edm@lastfloat-4pt\relax \fi
+    \else \edm@floatifneeded \fi \fi}
+% a listing longer than a page cannot wait for the pending ones: they go to the next pages, and it starts below them
+\newcommand{\edm@flush}{\typeout{EDM: pending listings before a long one on page \thepage}%
+  \edm@restorefloats \newpage \edm@checkpending
+  \@tempcnta\z@
+  \@whilesw\ifedm@pending\fi{\advance\@tempcnta\@ne
+    \ifnum\@tempcnta>9 \clearpage \else \null\newpage \fi \edm@checkpending}%
+  \global\let\edm@held\@deferlist \global\let\@deferlist\@empty
+  \tcb@breakat@init \tcb@comp@h@page}
+\newcommand{\edm@floatifneeded}{%
+  \ifdim\tcb@h@total>\tcb@h@page\relax \ifdim\tcb@h@page>\edm@gaplisting\relax
+    \edm@squeeze \ifedm@fits\else \edm@floattrue \fi \fi\fi}
+\newcommand{\edm@floatbox}{\edm@restorefloats
+  \expanded{\noexpand\tcbset{float=\edm@floatspec}}%
+  \tcbset{before float=,after float={\global\let\edm@lastfloat\@currbox
+    \vskip\edm@floatskip\relax}}%
+  \tcb@drawcolorbox@standalone
+  \iftcb@nobreak \gdef\tcb@after@lastbox{\par}\else
+    % the space that the box left in the text is taken back
+    \xdef\edm@before{\the\glueexpr\ifnum\edmkind=\@ne \edmboxskip\else 2pt\fi\relax}%
+    \gdef\tcb@after@lastbox{\par
+      \ifdim\edm@lastskip<\edm@before \vskip\glueexpr\edm@lastskip-\edm@before\relax \vskip\z@ \fi
+      \ifedm@joined \vskip\dimexpr\edmboxskip-\edmoutputskip\relax \fi
+      \prevdepth\edm@prevdepth}%
+  \fi}
+\newcommand{\edm@boxpolicy}{%
+  \def\edm@shrinkfirst{0pt}%
+  \def\kvtcb@shrinkbreakgoal{\ifnum\c@tcbbreakpart>\@ne 0pt\else\edm@shrinkfirst\fi}%
+  \let\kvtcb@beforebox@nobreak\kvtcb@beforebox   % no \lineskip between a heading and the box
+  \tcb@breakat@init \tcb@comp@h@page \tcb@comp@h@total@standalone
+  \edm@floatdecide
+  \ifedm@float\else \ifdim\tcb@h@total>\tcb@h@page\relax
+    \edm@fitbox
+    \ifedm@fits\else
+      \iftcb@break@allowed \edm@decide
+        \ifedm@move
+          \tcb@split@pagebreak \tcb@breakat@init \tcb@comp@h@page
+          \ifdim\tcb@h@total>\tcb@h@page\relax \edm@fitbox \else \edm@fitstrue \fi
+        \fi \fi
+      \ifedm@fits\else \edm@balance \fi
+    \fi
+    \ifedm@fits \ifdim\tcb@h@total>\tcb@h@page\relax
+      \enlargethispage{\dimexpr\tcb@h@total-\tcb@h@page+0.01pt\relax}\fi \fi
+  \fi\fi}
+% All this uses internal commands of tcolorbox (versions 6.2 to 6.10 have them). If another version lacks one, the
+% boxes break as tcolorbox does by default.
+\newif\ifedm@policy \edm@policytrue
+\@for\edm@next:=tcb@split@start,tcb@split@pagebreak,tcb@handle@nobreak,tcb@drawcolorbox@standalone,tcb@upperbox,%
+  tcb@breakat@init,tcb@enlbreak@init,tcb@comp@h@page,tcb@comp@h@total@standalone,iftcb@break@allowed,%
+  tcbdimto,kvtcb@shrinkbreakgoal,kvtcb@breakminlines\do{%
+  \ifcsname\edm@next\endcsname\else \edm@policyfalse
+    \PackageWarning{edm}{tcolorbox has changed (\edm@next): more boxes will be cut between pages}\fi}
+\ifedm@policy
+  \tcbset{compress page=all}
+  \let\edm@tcbsplitstart\tcb@split@start
+  \def\tcb@split@start{\edm@boxpolicy \ifedm@float \edm@floatbox \else \edm@tcbsplitstart \fi}
+  % a box right after a heading: tcolorbox moves both if fewer than \kvtcb@breakminlines lines fit
+  \let\edm@tcbhandlenobreak\tcb@handle@nobreak
+  \def\tcb@handle@nobreak{%
+    \tcb@enlbreak@init \tcb@breakat@init \tcb@comp@h@page \tcb@comp@h@total@standalone
+    \tcbdimto\tcb@h@page{\tcb@h@page-1.5\baselineskip-\parskip-\lineskip}%
+    \let\edm@minlines\kvtcb@breakminlines
+    \ifdim\tcb@h@total>\tcb@h@page\relax
+      \edm@squeeze
+      \ifedm@fits\else \edm@decide \ifedm@move \def\kvtcb@breakminlines{99}\fi \fi
+    \fi
+    \edm@tcbhandlenobreak
+    \let\kvtcb@breakminlines\edm@minlines}
+\fi
 
 % Text colour after boxes that break across pages (XeLaTeX). PGF's xdvipdfmx driver wraps every
 % text box of a picture in two colour pushes and two pops ([1] white, [0] black) to force a colour

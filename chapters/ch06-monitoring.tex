@@ -22,7 +22,7 @@ monitor in a deployed model. It then explains \emph{dataset shift\index{dataset 
 that make models stale, and how to detect them with and without labels. Next come the ways of adapting a model to
 shift: retraining strategies, the correction of covariate and label shift\index{label shift}, domain adaptation\index{domain adaptation}
 and transfer learning\index{transfer learning}. The unit also shows how to monitor applications built on large language models\index{large language model (LLM)}\index{language model}, and how to replace a model safely with shadow deployments\index{shadow mode}, A/B tests\index{A/B testing} and
-multi-armed bandits\index{multi-armed bandit} \citep{ameisen2020building,huyen2022designing}. The sections follow the life of a deployed model: what to watch, how to notice a change, how to find its cause and respond to it, and how to put a new version into production without harming its users.
+multi-armed bandits\index{multi-armed bandit} \citep{ameisen2020building,huyen2022designing}.
 
 \begin{objectives}
 After studying this unit you should be able to:
@@ -44,6 +44,9 @@ After studying this unit you should be able to:
 peeking\index{peeking} trap, and use multi-armed bandits.
 \end{itemize}
 \end{objectives}
+
+The sections follow the life of a deployed model: what to watch, how to notice a change, how to find its cause and
+respond to it, and how to put a new version into production without harming its users.
 
 % =====================================================================
 \section{Why monitor models?}\label{sec:whymonitor}
