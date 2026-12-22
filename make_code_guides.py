@@ -25,7 +25,8 @@ NOTES = {
     "ch03": """- No requirements beyond `code/requirements.txt`.""",
     "ch04": """- `l08_gp_symbolic.py` uses SymPy to simplify the program that genetic programming finds.
 - `make_figures.py` needs Graphviz (the `dot` command) for the two process-mining figures; the other figures
-  do not.""",
+  do not.
+- `trains.tex` draws Michalski's ten trains with XeLaTeX (see `code/README.md`).""",
     "ch05": """- `l01_serving_api.py` calls the Flask application through its test client, so no server is needed. Its last
   line, the mean latency, depends on the machine, as do the times printed by `l02_latency.py` and
   `l05b_onnx.py`.
@@ -103,11 +104,12 @@ python code/ch01/make_figures.py                  # all the figures of Unit 1, i
 python code/ch01/make_figures.py out fig_polyfits # one figure, into out/
 ```
 
-Two diagrams are drawn with LaTeX (XeLaTeX and the fonts in `fonts/`):
+Three diagrams are drawn with LaTeX (XeLaTeX and the fonts in `fonts/`):
 
 ```bash
 xelatex -output-directory=figures/ch01 code/ch01/iou_boxes.tex
 xelatex -output-directory=figures/ch02 code/ch02/bagboost.tex
+xelatex -output-directory=figures/ch04 code/ch04/trains.tex
 ```
 
 ## Data

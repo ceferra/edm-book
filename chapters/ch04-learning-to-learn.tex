@@ -695,9 +695,10 @@ grandparent(X,Y) :- parent(X,Z), parent(Z,Y)
 \end{pyoutput}
 
 ILP can learn from structured examples that do not fit in a table. In Michalski's classic trains problem
-\citep{michalski1980pattern}, each train is a list of cars, each car has a shape, a length, a roof, a
-number of wheels and a load, and the task is to tell trains travelling east from trains travelling
-west. Represented as a logic program, an eastbound train is the fact
+\citep{michalski1980pattern}, shown in \cref{fig:trains}, each train is a list of cars, each car has a shape,
+a length, a roof, a number of wheels and a load, and the task is to tell trains travelling east from trains
+travelling west. Represented as a logic program, train 1 of the figure, read from its last car to the
+engine, is the fact
 \begin{center}\small
 \texttt{eastbound([car(rect,short,none,2,load(circ,1)), car(rect,long,none,3,load(hexa,1)),}\\
 \texttt{car(rect,short,peak,2,load(tria,1)), car(rect,long,none,2,load(rect,3))]).}
@@ -707,6 +708,16 @@ With the background predicates \texttt{member}, \texttt{arg} and \texttt{not}, a
 \texttt{eastbound(T) :- member(C,T), arg(2,C,short), not arg(3,C,none).}
 \end{center}
 that is, a train goes east if it has a short car with a roof.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics{ch04/trains}
+\caption{Michalski's ten trains \citep{michalski1980pattern}, drawn from the data of the UCI repository
+\citep{michalski1977trains}. The figures inside the cars are their loads. All the trains going east have a short
+car with a roof (highlighted), and none of the trains going west has one: that is the rule that the ILP system
+finds.}
+\label{fig:trains}
+\end{figure}
 
 \subsection{Inductive functional programming}
 

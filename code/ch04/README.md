@@ -38,10 +38,11 @@ From the root of the repository, `python code/ch04/make_figures.py` draws them a
 | 4.2 | `fig_hpo` | `hpo_search.pdf` |
 | 4.3 | `fig_optimism` | `automl_optimism.pdf` |
 | 4.4 | `fig_metalearning` | `metalearning.pdf` |
-| 4.6 | `fig_gp` | `gp_evolution.pdf` |
+| 4.7 | `fig_gp` | `gp_evolution.pdf` |
 
 ## Notes
 
 - `l08_gp_symbolic.py` uses SymPy to simplify the program that genetic programming finds.
 - `make_figures.py` needs Graphviz (the `dot` command) for the two process-mining figures; the other figures
   do not.
+- `trains.tex` draws Michalski's ten trains with XeLaTeX (see `code/README.md`).

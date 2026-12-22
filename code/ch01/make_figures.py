@@ -842,7 +842,7 @@ def fig_detection_pr():
     ax.set_ylim(0, 1.08)
     ax.set_xlabel("recall")
     ax.set_ylabel("precision")
-    ax.legend(loc="lower right", fontsize=6.4)
+    ax.legend(loc="lower left", bbox_to_anchor=(0.01, 0.01), fontsize=6.4)   # inside the shaded area
     print(f"  detection AP = {ap:.4f}")
     save(fig, "detection_pr")
 

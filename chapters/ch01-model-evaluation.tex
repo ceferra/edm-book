@@ -61,24 +61,26 @@ important business issue overlooked? Should we deploy, iterate, or start a new p
   phase/.style={draw=edmnavy,fill=edmnavy!6,rounded corners=3pt,minimum width=29mm,
                 minimum height=10mm,align=center,font=\small\sffamily},
   hl/.style={phase,fill=edmbronze!25,draw=edmbronze,very thick},
-  arr/.style={-{Stealth[length=2.2mm]},edmnavy,thick},
-  back/.style={-{Stealth[length=2mm]},edmnavy!55,dashed}]
-  \node[phase] (bu) at (90:3.0)   {Business\\understanding};
-  \node[phase] (du) at (30:3.5)   {Data\\understanding};
-  \node[phase] (dp) at (-30:3.5)  {Data\\preparation};
-  \node[phase] (mo) at (-90:3.0)  {Modelling};
-  \node[hl]    (ev) at (-150:3.5) {Evaluation};
-  \node[phase] (de) at (150:3.5)  {Deployment};
+  arr/.style={-{Stealth[length=2.6mm]},edmnavy,line width=1pt},
+  back/.style={-{Stealth[length=2.6mm]},edmcoral,line width=1.2pt,dash pattern=on 3.2pt off 1.8pt}]
+  \node[phase] (bu) at (-2.5,2.4)  {Business\\understanding};
+  \node[phase] (du) at (2.5,2.4)   {Data\\understanding};
+  \node[phase] (dp) at (4.8,0.75)  {Data\\preparation};
+  \node[phase] (mo) at (4.8,-1.05) {Modelling};
+  \node[hl]    (ev) at (0,-2.5)    {Evaluation};
+  \node[phase] (de) at (-4.8,-0.15) {Deployment};
   \node[draw=edmteal,fill=edmteal!12,cylinder,shape border rotate=90,aspect=0.25,
-        minimum width=15mm,minimum height=13mm,font=\small\sffamily] at (0,0) {Data};
-  \draw[arr] (bu) -- (du);
-  \draw[back] (du.north west) to[bend right=18] (bu.east);
-  \draw[arr] (du) -- (dp);
-  \draw[arr] (dp) -- (mo);
-  \draw[back] (mo.east) to[bend right=18] (dp.south west);
-  \draw[arr] (mo) -- (ev);
-  \draw[arr] (ev) -- (de);
-  \draw[back] (ev.north east) to[out=60,in=215] (bu.south west);
+        minimum width=15mm,minimum height=13mm,font=\small\sffamily] at (0.8,0.1) {Data};
+  % from each phase to the next one
+  \draw[arr] ([yshift=2.2mm]bu.east) -- ([yshift=2.2mm]du.west);
+  \draw[arr] (du.east) to[out=0,in=90,looseness=0.9] (dp.north);
+  \draw[arr] ([xshift=-3mm]dp.south) -- ([xshift=-3mm]mo.north);
+  \draw[arr] (mo.south) to[out=-90,in=0,looseness=0.8] (ev.east);
+  \draw[arr] (ev.west) to[out=180,in=-90,looseness=0.9] (de.south);
+  % the most frequent ways back, each in its own lane
+  \draw[back] ([yshift=-2.2mm]du.west) -- ([yshift=-2.2mm]bu.east);
+  \draw[back] ([xshift=3mm]mo.north) -- ([xshift=3mm]dp.south);
+  \draw[back] ([xshift=-7mm]ev.north) to[out=90,in=-90] (bu.south);
 \end{tikzpicture}
 \caption{The CRISP-DM process model \citep{chapman2000crisp}. Evaluation (highlighted) checks
 the models against the business objectives before deciding on deployment; the dashed arrows

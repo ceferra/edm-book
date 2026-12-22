@@ -1,0 +1,102 @@
+% !TEX program = xelatex
+% Michalski's ten trains (fig:trains in chapters/ch04-learning-to-learn.tex), drawn from the file
+% trains-original.data of the "Trains" data set: Michalski and Stepp, UCI Machine Learning Repository,
+% https://doi.org/10.24432/C5M01V, CC BY 4.0.
+% Build from the book root (fonts/ is a relative path):
+%   xelatex -output-directory=figures/ch04 code/ch04/trains.tex
+\documentclass[11pt,border=1pt]{standalone}
+\usepackage{amsmath}
+\usepackage{fontspec,unicode-math}
+\setmainfont{LibertinusSerif}[Path=fonts/,Extension=.otf,UprightFont=*-Regular,ItalicFont=*-Italic,
+  BoldFont=*-Semibold,BoldItalicFont=*-SemiboldItalic]
+\setsansfont{LibertinusSans}[Path=fonts/,Extension=.otf,UprightFont=*-Regular,ItalicFont=*-Italic,
+  BoldFont=*-Bold,BoldItalicFont=*-Bold]
+\setmathfont{LibertinusMath-Regular}[Path=fonts/,Extension=.otf]
+\usepackage{xcolor,tikz}
+\definecolor{edmnavy}{HTML}{233A44}
+\definecolor{edmbronze}{HTML}{AF7B51}
+\definecolor{edmteal}{HTML}{00796B}
+
+\newcommand{\carheight}{0.50}
+% ---- loads, drawn around the origin
+\newcommand{\loadcirc}{\fill[load] (0,0) circle[radius=0.115];}
+\newcommand{\loadtria}{\fill[load] (-0.14,-0.11) -- (0.14,-0.11) -- (0,0.14) -- cycle;}
+\newcommand{\loadrect}{\fill[load] (-0.105,-0.11) rectangle (0.105,0.12);}
+\newcommand{\loadhexa}{\fill[load] (-0.07,-0.115) -- (0.07,-0.115) -- (0.14,0) -- (0.07,0.115) -- (-0.07,0.115)
+  -- (-0.14,0) -- cycle;}
+% ---- cars: #1 = width, #2 = style (body, or goal for the cars that satisfy the learned rule)
+% open: rectangle, double rectangle, bucket (trapezium) and U shape
+\newcommand{\caropen}[2]{\path[#2,draw=none] (0,0) rectangle (#1,\carheight);
+  \draw[#2,fill=none] (0,\carheight) -- (0,0) -- (#1,0) -- (#1,\carheight);}
+\newcommand{\cardouble}[2]{\caropen{#1}{#2}
+  \draw[#2,fill=none] (0.07,\carheight) -- (0.07,0.07) -- (#1-0.07,0.07) -- (#1-0.07,\carheight);}
+\newcommand{\carbucket}[2]{%
+  \path[#2,draw=none] (-0.05,\carheight) -- (0.12,0) -- (#1-0.12,0) -- (#1+0.05,\carheight) -- cycle;
+  \draw[#2,fill=none] (-0.05,\carheight) -- (0.12,0) -- (#1-0.12,0) -- (#1+0.05,\carheight);}
+\newcommand{\carushaped}[2]{%
+  \path[#2,draw=none] (0,\carheight) -- (0,0.24) to[out=-90,in=180] (0.24,0) -- (#1-0.24,0)
+    to[out=0,in=-90] (#1,0.24) -- (#1,\carheight) -- cycle;
+  \draw[#2,fill=none] (0,\carheight) -- (0,0.24) to[out=-90,in=180] (0.24,0) -- (#1-0.24,0)
+    to[out=0,in=-90] (#1,0.24) -- (#1,\carheight);}
+% closed: flat, peaked and jagged roof, hexagon and ellipse
+\newcommand{\carflat}[2]{\path[#2] (0,0) rectangle (#1,\carheight);
+  \draw[#2,line width=1.6pt] (-0.05,\carheight) -- (#1+0.05,\carheight);}
+\newcommand{\carpeak}[2]{%
+  \path[#2] (0,0) -- (#1,0) -- (#1,\carheight-0.05) -- (#1/2,\carheight+0.17) -- (0,\carheight-0.05) -- cycle;
+  \draw[#2,fill=none,line width=1.6pt] (-0.06,\carheight-0.08) -- (#1/2,\carheight+0.17) -- (#1+0.06,\carheight-0.08);}
+\newcommand{\carjagged}[2]{\path[#2] (0,0) -- (0,\carheight) -- (#1/12,\carheight+0.12) -- (#1*3/12,\carheight-0.02)
+  -- (#1*5/12,\carheight+0.12) -- (#1*7/12,\carheight-0.02) -- (#1*9/12,\carheight+0.12)
+  -- (#1*11/12,\carheight-0.02) -- (#1,\carheight+0.06) -- (#1,0) -- cycle;}
+\newcommand{\carhexa}[2]{\path[#2] (0.13,0) -- (#1-0.13,0) -- (#1,\carheight/2) -- (#1-0.13,\carheight)
+  -- (0.13,\carheight) -- (0,\carheight/2) -- cycle;}
+\newcommand{\carellipse}[2]{\path[#2] (#1/2,\carheight/2) ellipse[x radius=#1/2,y radius=\carheight/2];}
+% ---- a train heading right, with the back of the engine at the origin. Its cars, from the engine to the last one:
+%      long (1) or short (0) / shape / wheels / load / number of loads / style
+\newcommand{\train}[1]{%
+  \path[fill=edmnavy] (0,0) -- (0,0.62) -- (0.42,0.62) -- (0.42,0.40) -- (0.72,0.40) -- (0.69,0.66) -- (0.87,0.66)
+    -- (0.84,0.40) -- (0.98,0.40) -- (0.98,0.12) -- (1.10,0) -- cycle;
+  \fill[white] (0.10,0.36) rectangle (0.32,0.53);
+  \foreach \w in {0.20,0.55,0.85} \draw[wheel] (\w,-0.03) circle[radius=0.1];
+  \xdef\front{-0.14}%
+  \foreach \long/\shape/\wheels/\cargo/\n/\style in {#1} {%
+    \pgfmathsetmacro{\w}{\long==1 ? 1.22 : 0.74}\pgfmathsetmacro{\back}{\front-\w}%
+    \draw[edmnavy] (\front,0.10) -- (\front+0.14,0.10);
+    \begin{scope}[shift={(\back,0)}]
+      \csname car\shape\endcsname{\w}{\style}
+      \ifnum\n>0 \foreach \k in {1,...,\n} {%
+        \pgfmathsetmacro{\c}{\w/2+(\k-(\n+1)/2)*(\long==1 ? 0.34 : 0.28)}%
+        \begin{scope}[shift={(\c,0.23)}]\csname load\cargo\endcsname\end{scope}}\fi
+      \draw[wheel] (0.17,-0.03) circle[radius=0.085] (\w-0.17,-0.03) circle[radius=0.085];
+      \ifnum\wheels=3 \draw[wheel] (\w/2,-0.03) circle[radius=0.085];\fi
+    \end{scope}
+    \pgfmathsetmacro{\back}{\back-0.14}\xdef\front{\back}}}
+
+\begin{document}
+\begin{tikzpicture}[x=1.2cm,y=1.2cm,line width=0.7pt,
+  body/.style={draw=edmnavy,fill=edmnavy!7},
+  goal/.style={draw=edmbronze,fill=edmbronze!35,line width=1.1pt},
+  load/.style={draw=none,fill=edmteal},
+  wheel/.style={draw=edmnavy,fill=white},
+  head/.style={font=\small\sffamily\bfseries,text=edmnavy},
+  number/.style={font=\footnotesize\sffamily,text=edmnavy}]
+  \node[head] at (2.95,0.95) {Trains going east $\rightarrow$};
+  \foreach \i/\cars in {%
+    1/{1/open/2/rect/3/body, 0/peak/2/tria/1/goal, 1/open/3/hexa/1/body, 0/open/2/circ/1/body},
+    2/{0/ushaped/2/tria/1/body, 0/bucket/2/rect/1/body, 0/flat/2/circ/2/goal},
+    3/{0/open/2/circ/1/body, 0/hexa/2/tria/1/goal, 1/flat/3/tria/1/body},
+    4/{0/bucket/2/tria/1/body, 0/double/2/tria/1/body, 0/ellipse/2/rect/1/goal, 0/open/2/rect/1/body},
+    5/{0/double/2/tria/1/body, 1/flat/3/rect/1/body, 0/flat/2/circ/1/goal}} {%
+    \node[number] at (6.0,1.17-0.92*\i) {\i};
+    \begin{scope}[shift={(4.62,0.92-0.92*\i)}]\expandafter\train\expandafter{\cars}\end{scope}}
+  \draw[edmnavy!30] (6.3,1.1) -- (6.3,-3.85);
+  \node[head] at (9.65,0.95) {$\leftarrow$ Trains going west};
+  \foreach \i/\cars in {%
+    6/{1/flat/2/circ/3/body, 0/open/2/tria/1/body},
+    7/{0/double/2/circ/1/body, 0/ushaped/2/tria/1/body, 1/jagged/2/none/0/body},
+    8/{1/flat/3/rect/1/body, 0/ushaped/2/circ/1/body},
+    9/{0/bucket/2/circ/1/body, 1/jagged/2/rect/1/body, 0/open/2/rect/1/body, 0/bucket/2/circ/1/body},
+    10/{0/ushaped/2/rect/1/body, 1/open/2/rect/2/body}} {%
+    \node[number] at (6.6,5.77-0.92*\i) {\i};
+    \begin{scope}[shift={(7.98,5.52-0.92*\i)},xscale=-1]\expandafter\train\expandafter{\cars}\end{scope}}
+\end{tikzpicture}
+\end{document}

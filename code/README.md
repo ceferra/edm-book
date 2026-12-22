@@ -61,11 +61,12 @@ python code/ch01/make_figures.py                  # all the figures of Unit 1, i
 python code/ch01/make_figures.py out fig_polyfits # one figure, into out/
 ```
 
-Two diagrams are drawn with LaTeX (XeLaTeX and the fonts in `fonts/`):
+Three diagrams are drawn with LaTeX (XeLaTeX and the fonts in `fonts/`):
 
 ```bash
 xelatex -output-directory=figures/ch01 code/ch01/iou_boxes.tex
 xelatex -output-directory=figures/ch02 code/ch02/bagboost.tex
+xelatex -output-directory=figures/ch04 code/ch04/trains.tex
 ```
 
 ## Data
