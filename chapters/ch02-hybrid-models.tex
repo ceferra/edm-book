@@ -686,7 +686,7 @@ the OOB\index{out-of-bag estimate} estimates are close to the test accuracies.
 
 \begin{pitfall}
 \textbf{A default random forest regressor is bagging.} In \textsf{scikit-learn}, \code{RandomForestRegressor()} with its default
-parameters considers every attribute at every split (\code{max\_features=1.0}), which makes it bagging of regression trees. Set \code{max\_features}, for instance to $1/3$ or \code{"sqrt"}, to decorrelate the trees.
+parameters considers every attribute at every split (\code{max_features=1.0}), which makes it bagging of regression trees. Set \code{max_features}, for instance to $1/3$ or \code{"sqrt"}, to decorrelate the trees.
 \end{pitfall}
 
 \begin{pylisting}[label={lst:bagging}]{A single tree versus three bagging-type ensembles, with out-of-bag estimates}
