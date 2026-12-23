@@ -56,6 +56,7 @@ nav.crosslinks a { white-space: nowrap; }
 .cover { text-align: center; margin: 1rem 0 2rem; }
 .cover img { width: min(22rem, 85%); height: auto; border-radius: 2px;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); }
+.cover .paperback { margin: 1rem 0 0; font-family: var(--sans); text-align: center; }
 .copyright { margin: 2rem 0; padding-top: 1rem; border-top: 1px solid var(--rule);
   font-size: 0.85rem; line-height: 1.5; color: var(--muted); }
 .tableofcontents { font-family: var(--sans); line-height: 1.5; }
