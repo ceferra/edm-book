@@ -11,9 +11,12 @@ local function rewrite(file, fn)
   f:close()
 end
 
--- TeX4ht stumbles on the dotless i of {\'\i} in citations; {\'i} prints the same í
+-- TeX4ht stumbles on the dotless i of {\'\i} and {\^{\i}} in citations; {\'i} and {\^i} print the
+-- same í and î
 Make:add("fixbbl", function(par)
-  rewrite(par.input .. ".bbl", function(s) return (s:gsub("{\\'\\i}", "{\\'i}")) end)
+  rewrite(par.input .. ".bbl", function(s)
+    return (s:gsub("{\\'\\i}", "{\\'i}"):gsub("{\\^{\\i}}", "{\\^i}"))
+  end)
   return 0
 end)
 
